@@ -9,7 +9,10 @@ This product is built on the shoulders of the open web:
   * AndroidX and Jetpack Compose — The Android Open Source Project.
     Apache License 2.0.
   * Instrument Serif — The Instrument Serif Project Authors. SIL Open Font License 1.1.
+    Full text: licenses/OFL-InstrumentSerif.txt (also bundled at
+    app/src/main/assets/licenses/OFL.txt).
   * Sora — The Sora Project Authors. SIL Open Font License 1.1.
+    Full text: licenses/OFL-Sora.txt.
 
 Origin Browser's own source is released under the Mozilla Public License 2.0.
 See LICENSE for the full text.
