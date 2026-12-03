@@ -2,6 +2,8 @@
 .gradle/
 build/
 **/build/
+!website/docs/build/
+!website/docs/build/index.html
 local.properties
 *.iml
 .idea/

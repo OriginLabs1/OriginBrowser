@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Build from source — Origin Browser</title>
+  <meta name="description" content="Download the Origin Browser source and build the same APK locally: toolchain, commands, signing and verification.">
+  <meta name="theme-color" content="#070A08">
+  <link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://originbrowser.cculture.net/docs/build/">
+  <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav is-scrolled">
+    <div class="nav__inner">
+      <a class="brand" href="/" aria-label="Origin Browser home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="105 15" transform="rotate(-58 32 32)"/><circle cx="45.5" cy="18.5" r="4.6" fill="#B9F26D"/><circle cx="32" cy="32" r="2.8" fill="currentColor"/></svg>Origin <em>Browser</em></a>
+      <nav class="nav__links" aria-label="Primary"><a href="/#ledger">Ledger</a><a href="/#extensions">Extensions</a><a href="/#trust">Trust</a><a href="/docs/">Docs</a></nav>
+      <a class="nav__cta" href="/download/">Download</a>
+      <button class="nav__toggle" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+    </div>
+    <div class="nav__sheet"><a href="/#ledger">Ledger</a><a href="/#extensions">Extensions</a><a href="/#trust">Trust</a><a href="/docs/">Documentation</a><a href="/download/">Download</a></div>
+  </header>
+
+  <main id="main">
+    <div class="wrap docs">
+      <aside class="docs__side">
+        <div class="docs__group"><h4>Start</h4><a href="/docs/">Overview</a><a href="/docs/roadmap/">Roadmap &amp; status</a></div>
+        <div class="docs__group"><h4>Design</h4><a href="/docs/architecture/">Architecture</a><a href="/docs/trust/">Trust &amp; protections</a><a href="/docs/extensions/">Extension policy</a></div>
+        <div class="docs__group"><h4>Build &amp; ship</h4><a href="/docs/build/" aria-current="page">Build from source</a><a href="/docs/release/">Release &amp; provenance</a></div>
+      </aside>
+
+      <article class="docs__body">
+        <span class="eyebrow">Build &amp; ship</span>
+        <h1>Same source,<br>same binary.</h1>
+        <p class="lede">
+          Origin builds with a pinned Gradle and AGP, a per-ABI GeckoView artifact, and
+          no generated code you cannot inspect. The release workflow runs the exact
+          commands below.
+        </p>
+
+        <h2>Requirements</h2>
+        <table class="table">
+          <thead><tr><th>Tool</th><th>Version</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>JDK</td><td>21</td><td>AGP 9 requires 17+; CI uses 21.</td></tr>
+            <tr><td>Gradle</td><td>9.9.2</td><td>Provided by the wrapper.</td></tr>
+            <tr><td>Android SDK</td><td>Platform 37.2, Build-tools 37</td><td>GeckoView 161 requires compileSdk 37.2.</td></tr>
+            <tr><td>Android NDK</td><td>27.3.13750724</td><td>Not used for Origin code; set for toolchain compatibility.</td></tr>
+            <tr><td>Disk</td><td>~3 GB</td><td>Mostly GeckoView and the Gradle cache.</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Build</h2>
+        <pre><code>git clone https://github.com/OriginLabs1/OriginBrowser.git
+cd OriginBrowser
+echo "sdk.dir=$ANDROID_HOME" &gt; local.properties
+
+# Debug build — installable immediately, debug signature
+./gradlew :app:assembleDebug
+
+# Unit tests for URL resolution and extension policy
+./gradlew :app:testDebugUnitTest</code></pre>
+        <p>
+          The debug APK lands in <code>app/build/outputs/apk/debug/</code>. It uses the
+          <code>cc.origin.browser.debug</code> application id so it can coexist with a
+          release install.
+        </p>
+
+        <h3>Architecture note</h3>
+        <p>
+          The alpha targets <strong>arm64-v8a only</strong> and depends on
+          <code>org.mozilla.geckoview:geckoview-arm64-v8a</code>. The per-ABI artifact
+          is 93 MB compressed instead of a 239 MB fat AAR. The installed APK is larger
+          (~190 MB) because Android stores native libraries uncompressed. x86_64 emulator builds are a one-line change in
+          <code>app/build.gradle.kts</code>.
+        </p>
+
+        <h3>Fonts</h3>
+        <p>
+          Sora and Instrument Serif ship as static TTFs under the SIL Open Font
+          License. Their license texts are in <code>licenses/</code>, bundled in the
+          APK at <code>assets/licenses/OFL.txt</code>, and summarised in
+          <code>NOTICE</code>. No font is fetched at runtime.
+        </p>
+
+        <h2>Signed release build</h2>
+        <p>
+          Release signing is environment-driven so no key material enters the repository:
+        </p>
+        <pre><code>export ORIGIN_KEYSTORE_PATH=/secure/origin-release.jks
+export ORIGIN_KEYSTORE_PASSWORD=…
+export ORIGIN_KEY_ALIAS=origin
+export ORIGIN_KEY_PASSWORD=…
+
+./gradlew :app:assembleRelease
+# app/build/outputs/apk/release/app-release.apk
+# (the release workflow renames it to origin-browser-<version>-arm64-v8a.apk)</code></pre>
+        <p>
+          R8 runs with resource shrinking; GeckoView's public surface is kept. If the
+          signing variables are absent the release variant is built unsigned, which is
+          useful for inspecting the shrunk output but not for distribution.
+        </p>
+
+        <div class="callout">
+          <b>Reproducibility caveat.</b> The APK is not yet bit-for-bit reproducible
+          across machines: GeckoView's AAR packaging and R8 output ordering can vary.
+          The release page publishes the checksum and attestation for the exact artifact,
+          and F-Droid reproducibility work is tracked in the roadmap.
+        </div>
+
+        <h2>Verify a download</h2>
+        <pre><code>sha256sum origin-browser-0.0.1-alpha-arm64-v8a.apk
+gh attestation verify origin-browser-0.0.1-alpha-arm64-v8a.apk \
+  --repo OriginLabs1/OriginBrowser
+
+# Signing certificate fingerprint
+apksigner verify --print-certs origin-browser-0.0.1-alpha-arm64-v8a.apk</code></pre>
+
+        <h2>Project layout</h2>
+        <pre><code>app/src/main/java/cc/origin/browser/
+  OriginApplication.kt      hardened Gecko runtime
+  BrowserEngine.kt          session, delegates, counters
+  LedgerStore.kt            local weekly ledger
+  AppModel.kt               UI state holder
+  navigation/UrlResolver.kt input semantics (JVM-tested)
+  extensions/ExtensionPolicy.kt  policy chokepoint (JVM-tested)
+  ui/                       Compose screens and glyphs
+website/                    this site
+.github/workflows/          android, release, pages</code></pre>
+
+        <div class="pager">
+          <a href="/docs/extensions/">← Extension policy</a>
+          <a href="/docs/release/">Release &amp; provenance →</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="wrap"><div class="footer__bottom" style="margin-top:0;border-top:0"><span>© <span data-year>2026</span> Origin Labs · MPL-2.0</span><span class="legal"><a href="/">originbrowser.cculture.net</a><a href="https://github.com/OriginLabs1/OriginBrowser" rel="noopener">GitHub</a></span></div></div></footer>
+  <script src="/assets/js/site.js" defer></script>
+</body>
+</html>
