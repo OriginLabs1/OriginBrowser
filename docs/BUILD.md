@@ -44,7 +44,8 @@ export ORIGIN_KEY_PASSWORD=…
 Without those variables the variant builds unsigned. R8 runs with resource shrinking;
 `app/proguard-rules.pro` keeps GeckoView's public surface.
 
-Output: `app/build/outputs/apk/release/origin-browser-0.0.1-alpha-arm64-v8a.apk`.
+Output: `app/build/outputs/apk/release/app-release.apk`. The release workflow renames
+it to `origin-browser-<version>-arm64-v8a.apk` before publishing.
 
 ## Verify
 
