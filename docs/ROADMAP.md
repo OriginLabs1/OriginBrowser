@@ -12,6 +12,7 @@ The website mirrors this page: <https://originbrowser.cculture.net/docs/roadmap/
 - [x] Extension policy engine and unit tests
 - [x] Signed release, SHA-256, build attestation
 - [x] Single-session browsing, back/forward, reload/stop, share, copy
+- [x] `http`/`https` link handling and browser-role request
 
 ## v0.1 — the extension bridge
 

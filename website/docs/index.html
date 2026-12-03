@@ -76,9 +76,9 @@
         </p>
         <p>
           The design constraint is deliberately boring: <strong>the engine is the only
-          large component.</strong> Everything Origin adds is measured in kilobytes, not
-          tens of megabytes, and every dependency has to justify its place in the
-          build.
+          large component.</strong> Origin's own logic stays small; Compose and AndroidX
+          add a few megabytes, and Gecko dominates the download. Every dependency has to
+          justify its place in the build.
         </p>
 
         <h2>Read in this order</h2>
@@ -88,7 +88,7 @@
             <tr><td><a href="/docs/architecture/">Architecture</a></td><td>What happens between tapping the icon and a page rendering.</td></tr>
             <tr><td><a href="/docs/trust/">Trust &amp; protections</a></td><td>Which defences are on, what they refuse, and where the limits are.</td></tr>
             <tr><td><a href="/docs/extensions/">Extension policy</a></td><td>How an extension earns network access, and what stops it.</td></tr>
-            <tr><td><a href="/docs/build/">Build from source</a></td><td>Toolchain, commands, and producing an identical release APK.</td></tr>
+            <tr><td><a href="/docs/build/">Build from source</a></td><td>Toolchain, commands, and producing a verifiable release APK.</td></tr>
             <tr><td><a href="/docs/release/">Release &amp; provenance</a></td><td>Signing, checksums, attestations, and why there is no Play Store.</td></tr>
             <tr><td><a href="/docs/roadmap/">Roadmap &amp; status</a></td><td>What is shipped, what is next, and what is explicitly not planned.</td></tr>
           </tbody>

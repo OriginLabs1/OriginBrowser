@@ -240,6 +240,10 @@ private fun EngineView(engine: BrowserEngine) {
                 setSession(engine.session)
             }
         },
+        // Leaving the browser for Ledger Home removes this view. Detach the session so
+        // the same session can be attached again when the user opens another page;
+        // GeckoSession supports only one view at a time.
+        onRelease = { view -> view.releaseSession() },
     )
 }
 
