@@ -58,6 +58,25 @@
           </tbody>
         </table>
 
+        <h2>Android permissions</h2>
+        <p>
+          Origin requests no location, camera, microphone, contacts, storage or phone
+          permissions. The merged manifest declares four:
+        </p>
+        <table class="table">
+          <thead><tr><th>Permission</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td><code>INTERNET</code></td><td>Load pages.</td></tr>
+            <tr><td><code>ACCESS_NETWORK_STATE</code></td><td>Let Gecko react to connectivity changes.</td></tr>
+            <tr><td><code>WAKE_LOCK</code></td><td>Keep media playback alive while the screen is on, from GeckoView.</td></tr>
+            <tr><td><code>MODIFY_AUDIO_SETTINGS</code></td><td>Audio focus for media playback, from GeckoView.</td></tr>
+          </tbody>
+        </table>
+        <p>
+          GeckoView also contributes its own sandboxed content-process services. All are
+          <code>exported="false"</code>; Origin adds no service, job or receiver of its own.
+        </p>
+
         <h2>The Privacy Ledger</h2>
         <p>
           <code>ContentBlocking.Delegate</code> fires for each blocked resource. Origin

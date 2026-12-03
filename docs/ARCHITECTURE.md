@@ -5,9 +5,10 @@ what it may do and records what it refused.
 
 ## Process model
 
-One app process hosts `GeckoRuntime`, which spawns Gecko's own content processes as
-usual. There are no services, workers, scheduled jobs or background fetches. Closing
-the last activity closes the session and flushes the ledger.
+One app process hosts `GeckoRuntime`, which spawns Gecko's own sandboxed content
+processes as usual. Origin adds no services, workers, scheduled jobs or background
+fetches; Gecko's process services are non-exported. Closing the last activity closes
+the session and flushes the ledger.
 
 ```
 OriginApplication
