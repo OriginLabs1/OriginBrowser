@@ -75,7 +75,7 @@
           <div class="dl-card__row"><span>Platform</span><b>Android 8.0+</b></div>
           <div class="dl-card__row"><span>Architecture</span><b>arm64-v8a</b></div>
           <div class="dl-card__row"><span>Engine</span><b>GeckoView 161</b></div>
-          <div class="dl-card__row"><span>Size</span><b>__SIZE__</b></div>
+          <div class="dl-card__row"><span>Size</span><b>190 MB</b></div>
           <div class="dl-card__row"><span>License</span><b>MPL-2.0</b></div>
           <div class="dl-card__row"><span>Published</span><b>3 December 2026</b></div>
         </div>
@@ -88,11 +88,11 @@
 
         <div class="hash">
           <b>SHA-256</b>
-          <span id="sha">__SHA256__</span>
+          <span id="sha">837795b5771462ab7a506caadbf3dc92a18e1d1863bc16836f2951052d7c63d7</span>
         </div>
         <div class="hash">
           <b>Signing certificate · SHA-256</b>
-          <span>__CERT__</span>
+          <span>f3b9f7c80988a2b81a19022c370c2e824a2a8f6f664884537652d33846632fab</span>
         </div>
 
         <p style="font-size:9.5px;line-height:1.7;color:var(--muted-2);margin-top:16px">
@@ -110,7 +110,7 @@
         </div>
         <div class="steps" style="grid-template-columns:1fr 1fr">
           <div class="step reveal"><span class="step__n">Q1</span><h4>Why is the download not on a store?</h4><p>Origin does not use Play Services and does not accept store gatekeeping. Releases are signed and published directly, with public provenance.</p></div>
-          <div class="step reveal"><span class="step__n">Q2</span><h4>Why arm64 only?</h4><p>The alpha targets modern phones and ships one 93 MB engine artifact instead of a 239 MB fat bundle. x86_64 emulator builds can be produced from source.</p></div>
+          <div class="step reveal"><span class="step__n">Q2</span><h4>Why arm64 only?</h4><p>The alpha ships one arm64 engine instead of a fat bundle with several ABIs. The APK is about 190 MB because Android stores native code uncompressed; the engine AAR itself is 93 MB. x86_64 emulator builds can be produced from source.</p></div>
           <div class="step reveal"><span class="step__n">Q3</span><h4>Does it phone home?</h4><p>No telemetry, no accounts, no crash upload. The only network traffic is the web you asked for, plus encrypted DNS resolution.</p></div>
           <div class="step reveal"><span class="step__n">Q4</span><h4>Will my data survive updates?</h4><p>Updates signed with the same key install in place. Bookmarks and history arrive in v0.2; the alpha keeps only the weekly ledger.</p></div>
           <div class="step reveal"><span class="step__n">Q5</span><h4>Can I use extensions?</h4><p>Not in v0.0.1. The policy engine and Hub are present; the GeckoView extension bridge lands in v0.1.</p></div>
