@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Documentation — Origin Browser</title>
+  <meta name="description" content="Origin Browser documentation: architecture, protections, extension policy, builds and the release process.">
+  <meta name="theme-color" content="#070A08">
+  <link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://originbrowser.cculture.net/docs/">
+  <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav is-scrolled">
+    <div class="nav__inner">
+      <a class="brand" href="/" aria-label="Origin Browser home">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="105 15" transform="rotate(-58 32 32)"/><circle cx="45.5" cy="18.5" r="4.6" fill="#B9F26D"/><circle cx="32" cy="32" r="2.8" fill="currentColor"/></svg>
+        Origin <em>Browser</em>
+      </a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="/#ledger">Ledger</a>
+        <a href="/#extensions">Extensions</a>
+        <a href="/#trust">Trust</a>
+        <a href="/docs/">Docs</a>
+      </nav>
+      <a class="nav__cta" href="/download/">Download</a>
+      <button class="nav__toggle" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+    </div>
+    <div class="nav__sheet"><a href="/#ledger">Ledger</a><a href="/#extensions">Extensions</a><a href="/#trust">Trust</a><a href="/docs/">Documentation</a><a href="/download/">Download</a></div>
+  </header>
+
+  <main id="main">
+    <div class="wrap docs">
+      <aside class="docs__side">
+        <div class="docs__group">
+          <h4>Start</h4>
+          <a href="/docs/" aria-current="page">Overview</a>
+          <a href="/docs/roadmap/">Roadmap &amp; status</a>
+        </div>
+        <div class="docs__group">
+          <h4>Design</h4>
+          <a href="/docs/architecture/">Architecture</a>
+          <a href="/docs/trust/">Trust &amp; protections</a>
+          <a href="/docs/extensions/">Extension policy</a>
+        </div>
+        <div class="docs__group">
+          <h4>Build &amp; ship</h4>
+          <a href="/docs/build/">Build from source</a>
+          <a href="/docs/release/">Release &amp; provenance</a>
+        </div>
+      </aside>
+
+      <article class="docs__body">
+        <span class="eyebrow">Documentation</span>
+        <h1>The browser, explained<br>without the fog.</h1>
+        <p class="lede">
+          Origin is small enough to understand. These pages cover what runs on the
+          device, why each protection exists, what the alpha actually contains, and how
+          to build the same APK yourself.
+        </p>
+
+        <div class="callout callout--lime">
+          <b>Current release: v0.0.1 alpha.</b> Arm64 only, Android 8.0+. This is a
+          preview of the Ledger Home, the hardened Gecko runtime, and the extension
+          policy core — not a finished daily driver.
+        </div>
+
+        <h2>What Origin is</h2>
+        <p>
+          A native Android browser built on <strong>GeckoView</strong>, Mozilla's
+          embeddable Gecko engine. Origin does not reimplement a web renderer, does not
+          proxy traffic through a vendor, and does not ship an analytics SDK. The app's
+          own logic is a thin shell: one activity, one engine session, a local ledger,
+          and a set of decisions made once at startup.
+        </p>
+        <p>
+          The design constraint is deliberately boring: <strong>the engine is the only
+          large component.</strong> Everything Origin adds is measured in kilobytes, not
+          tens of megabytes, and every dependency has to justify its place in the
+          build.
+        </p>
+
+        <h2>Read in this order</h2>
+        <table class="table">
+          <thead><tr><th>Page</th><th>What it answers</th></tr></thead>
+          <tbody>
+            <tr><td><a href="/docs/architecture/">Architecture</a></td><td>What happens between tapping the icon and a page rendering.</td></tr>
+            <tr><td><a href="/docs/trust/">Trust &amp; protections</a></td><td>Which defences are on, what they refuse, and where the limits are.</td></tr>
+            <tr><td><a href="/docs/extensions/">Extension policy</a></td><td>How an extension earns network access, and what stops it.</td></tr>
+            <tr><td><a href="/docs/build/">Build from source</a></td><td>Toolchain, commands, and producing an identical release APK.</td></tr>
+            <tr><td><a href="/docs/release/">Release &amp; provenance</a></td><td>Signing, checksums, attestations, and why there is no Play Store.</td></tr>
+            <tr><td><a href="/docs/roadmap/">Roadmap &amp; status</a></td><td>What is shipped, what is next, and what is explicitly not planned.</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Principles</h2>
+        <ul>
+          <li><strong>Defaults are the product.</strong> A protection you have to enable is a protection most people never get.</li>
+          <li><strong>No silent network.</strong> Origin has no endpoint to receive telemetry, crash reports, or ledger data.</li>
+          <li><strong>No gatekeeper.</strong> Releases are direct, signed, and reproducible enough to verify.</li>
+          <li><strong>Open extensions, closed door.</strong> WebExtensions run; network reach is an explicit, auditable grant.</li>
+          <li><strong>Say the alpha part out loud.</strong> Limitations are documented next to features, not after them.</li>
+        </ul>
+
+        <div class="pager">
+          <span></span>
+          <a href="/docs/roadmap/">Roadmap &amp; status →</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__bottom" style="margin-top:0;border-top:0">
+        <span>© <span data-year>2026</span> Origin Labs · MPL-2.0</span>
+        <span class="legal"><a href="/">originbrowser.cculture.net</a><a href="https://github.com/OriginLabs1/OriginBrowser" rel="noopener">GitHub</a></span>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/js/site.js" defer></script>
+</body>
+</html>

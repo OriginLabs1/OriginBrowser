@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Architecture — Origin Browser</title>
+  <meta name="description" content="How Origin Browser is put together: GeckoView runtime, single-activity Compose shell, local ledger, URL resolution and the extension policy chokepoint.">
+  <meta name="theme-color" content="#070A08">
+  <link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://originbrowser.cculture.net/docs/architecture/">
+  <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav is-scrolled">
+    <div class="nav__inner">
+      <a class="brand" href="/" aria-label="Origin Browser home">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="105 15" transform="rotate(-58 32 32)"/><circle cx="45.5" cy="18.5" r="4.6" fill="#B9F26D"/><circle cx="32" cy="32" r="2.8" fill="currentColor"/></svg>
+        Origin <em>Browser</em>
+      </a>
+      <nav class="nav__links" aria-label="Primary"><a href="/#ledger">Ledger</a><a href="/#extensions">Extensions</a><a href="/#trust">Trust</a><a href="/docs/">Docs</a></nav>
+      <a class="nav__cta" href="/download/">Download</a>
+      <button class="nav__toggle" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+    </div>
+    <div class="nav__sheet"><a href="/#ledger">Ledger</a><a href="/#extensions">Extensions</a><a href="/#trust">Trust</a><a href="/docs/">Documentation</a><a href="/download/">Download</a></div>
+  </header>
+
+  <main id="main">
+    <div class="wrap docs">
+      <aside class="docs__side">
+        <div class="docs__group"><h4>Start</h4><a href="/docs/">Overview</a><a href="/docs/roadmap/">Roadmap &amp; status</a></div>
+        <div class="docs__group"><h4>Design</h4><a href="/docs/architecture/" aria-current="page">Architecture</a><a href="/docs/trust/">Trust &amp; protections</a><a href="/docs/extensions/">Extension policy</a></div>
+        <div class="docs__group"><h4>Build &amp; ship</h4><a href="/docs/build/">Build from source</a><a href="/docs/release/">Release &amp; provenance</a></div>
+      </aside>
+
+      <article class="docs__body">
+        <span class="eyebrow">Design</span>
+        <h1>Small surface,<br>real engine.</h1>
+        <p class="lede">
+          Origin keeps its own code deliberately thin. Gecko does the web; the shell
+          decides what Gecko is allowed to do, and records what it refused.
+        </p>
+
+        <h2>Process model</h2>
+        <p>
+          A single Android process hosts the app and the <code>GeckoRuntime</code>.
+          Gecko spawns its own content processes as it normally does; Origin does not
+          add services, workers, or background jobs. When the last activity finishes,
+          the session closes and the ledger flushes.
+        </p>
+        <pre><code>OriginApplication
+├─ LedgerStore          SharedPreferences "origin-ledger", local only
+└─ GeckoRuntime         lazily created on first navigation
+     └─ GeckoSession      one session, strict settings
+          ├─ NavigationDelegate
+          ├─ ProgressDelegate
+          ├─ ContentDelegate
+          └─ ContentBlocking.Delegate → LedgerStore.record()</code></pre>
+
+        <h3>Lazy engine start</h3>
+        <p>
+          The runtime is a <code>lazy</code> property. Launching Origin shows the Ledger
+          Home immediately; Gecko is created the first time you actually navigate. On a
+          cold start that saves both time and memory, and it means the home screen is
+          usable on a device where the engine has not warmed yet.
+        </p>
+
+        <h3>One session, one surface</h3>
+        <p>
+          v0.0.1 runs a single <code>GeckoSession</code>. New-window requests are loaded
+          in place rather than spawning another Gecko surface. This is a deliberate
+          simplification for the alpha: predictable memory, no orphaned sessions, no
+          tab-strip state machine. Multi-session tabs are planned for v0.2 and will use
+          Gecko's own session model rather than a WebView-style workaround.
+        </p>
+
+        <h2>The pieces</h2>
+        <table class="table">
+          <thead><tr><th>Component</th><th>Responsibility</th><th>Size</th></tr></thead>
+          <tbody>
+            <tr><td><code>OriginApplication</code></td><td>Builds the hardened runtime settings once.</td><td>~70 lines</td></tr>
+            <tr><td><code>BrowserEngine</code></td><td>Owns the session, delegates, counters and load state.</td><td>~180 lines</td></tr>
+            <tr><td><code>LedgerStore</code></td><td>Weekly counters, batched writes, no network.</td><td>~100 lines</td></tr>
+            <tr><td><code>UrlResolver</code></td><td>Address bar semantics; JVM-testable, no Android types.</td><td>~50 lines</td></tr>
+            <tr><td><code>ExtensionPolicyEngine</code></td><td>Pure-Kotlin policy chokepoint and bounded audit log.</td><td>~120 lines</td></tr>
+            <tr><td><code>ui/*</code></td><td>Compose: Ledger Home, chrome, sheets, Extensions Hub.</td><td>~1,200 lines</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <b>On "lightweight".</b> The APK is dominated by Gecko's native libraries — that
+          is the cost of a real engine, and it is the reason sites work. Origin's own
+          footprint is a few hundred kilobytes of Kotlin and Compose, with no image
+          loading, navigation, DI, analytics, or Play Services dependencies.
+        </div>
+
+        <h2>Runtime settings, at a glance</h2>
+        <p>
+          All of these are set once in <code>OriginApplication.createRuntime()</code> and
+          are not exposed as toggles in the alpha:
+        </p>
+        <pre><code>ContentBlocking.Settings.Builder()
+    .antiTracking(ContentBlocking.AntiTracking.STRICT)
+    .cookieBehavior(ACCEPT_FIRST_PARTY_AND_ISOLATE_OTHERS)
+    .cookieBehaviorPrivateMode(ACCEPT_NONE)
+    .strictSocialTrackingProtection(true)
+    .cookiePurging(true)
+    .queryParameterStrippingEnabled(true)
+    .queryParameterStrippingPrivateBrowsingEnabled(true)
+
+GeckoRuntimeSettings.Builder()
+    .allowInsecureConnections(HTTPS_ONLY)
+    .globalPrivacyControlEnabled(true)
+    .trustedRecursiveResolverMode(TRR_MODE_FIRST)
+    .trustedRecursiveResolverUri("https://mozilla.cloudflare-dns.com/dns-query")
+    .loginAutofillEnabled(false)
+    .consoleOutput(false)</code></pre>
+        <p>
+          The full rationale for each line is on <a href="/docs/trust/">Trust &amp;
+          protections</a>.
+        </p>
+
+        <h2>UI architecture</h2>
+        <p>
+          Compose, but without the usual scaffolding: no navigation graph, no
+          ViewModel factory, no dependency injection. <code>AppModel</code> is a plain
+          state holder created by <code>MainActivity</code>; <code>OriginApp</code>
+          renders either the Ledger Home or the browser surface. Sheets
+          (menu, ledger, protections, about) are Material 3 bottom sheets driven by a
+          single enum.
+        </p>
+        <p>
+          The address bar is intentionally not a text field on the home screen state:
+          it resolves input through <code>UrlResolver</code>, which upgrades bare hosts
+          to HTTPS, keeps <code>localhost</code> on plain HTTP for development, and
+          sends everything else to DuckDuckGo. The resolver is covered by unit tests and
+          has no Android dependency, so it can be reasoned about in isolation.
+        </p>
+
+        <h2>What is deliberately absent</h2>
+        <ul>
+          <li>No sync service, account, or profile.</li>
+          <li>No telemetry, crash upload, or experiment framework.</li>
+          <li>No push messaging, background fetch, or scheduled work.</li>
+          <li>No ad SDK, attribution library, or Play Services dependency.</li>
+          <li>No remote configuration that can flip protections at runtime.</li>
+        </ul>
+        <p>
+          Each absence is a design decision, not an unfinished feature. The roadmap page
+          lists what will be added and what will not.
+        </p>
+
+        <div class="pager">
+          <a href="/docs/">← Overview</a>
+          <a href="/docs/trust/">Trust &amp; protections →</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="wrap"><div class="footer__bottom" style="margin-top:0;border-top:0"><span>© <span data-year>2026</span> Origin Labs · MPL-2.0</span><span class="legal"><a href="/">originbrowser.cculture.net</a><a href="https://github.com/OriginLabs1/OriginBrowser" rel="noopener">GitHub</a></span></div></div></footer>
+  <script src="/assets/js/site.js" defer></script>
+</body>
+</html>

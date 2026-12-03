@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Release &amp; provenance — Origin Browser</title>
+  <meta name="description" content="How Origin Browser releases are signed, attested and distributed without an app store.">
+  <meta name="theme-color" content="#070A08">
+  <link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://originbrowser.cculture.net/docs/release/">
+  <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav is-scrolled">
+    <div class="nav__inner">
+      <a class="brand" href="/" aria-label="Origin Browser home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="105 15" transform="rotate(-58 32 32)"/><circle cx="45.5" cy="18.5" r="4.6" fill="#B9F26D"/><circle cx="32" cy="32" r="2.8" fill="currentColor"/></svg>Origin <em>Browser</em></a>
+      <nav class="nav__links" aria-label="Primary"><a href="/#ledger">Ledger</a><a href="/#extensions">Extensions</a><a href="/#trust">Trust</a><a href="/docs/">Docs</a></nav>
+      <a class="nav__cta" href="/download/">Download</a>
+      <button class="nav__toggle" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+    </div>
+    <div class="nav__sheet"><a href="/#ledger">Ledger</a><a href="/#extensions">Extensions</a><a href="/#trust">Trust</a><a href="/docs/">Documentation</a><a href="/download/">Download</a></div>
+  </header>
+
+  <main id="main">
+    <div class="wrap docs">
+      <aside class="docs__side">
+        <div class="docs__group"><h4>Start</h4><a href="/docs/">Overview</a><a href="/docs/roadmap/">Roadmap &amp; status</a></div>
+        <div class="docs__group"><h4>Design</h4><a href="/docs/architecture/">Architecture</a><a href="/docs/trust/">Trust &amp; protections</a><a href="/docs/extensions/">Extension policy</a></div>
+        <div class="docs__group"><h4>Build &amp; ship</h4><a href="/docs/build/">Build from source</a><a href="/docs/release/" aria-current="page">Release &amp; provenance</a></div>
+      </aside>
+
+      <article class="docs__body">
+        <span class="eyebrow">Build &amp; ship</span>
+        <h1>Direct, signed,<br>checkable.</h1>
+        <p class="lede">
+          Origin is distributed the way software used to be: a file, a checksum, a
+          signature, and a public record of how it was built. No store account, no review
+          queue, no regional availability.
+        </p>
+
+        <h2>Where releases live</h2>
+        <table class="table">
+          <thead><tr><th>Channel</th><th>Purpose</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>GitHub Releases</td><td>Canonical signed APK, checksum, attestation, notes.</td><td>Active</td></tr>
+            <tr><td>originbrowser.cculture.net/download</td><td>Curated download page pointing at the same artifact.</td><td>Active</td></tr>
+            <tr><td>Obtainium</td><td>Update tracking from the GitHub release feed.</td><td>Supported by design</td></tr>
+            <tr><td>F-Droid</td><td>Reproducible build, independent signature.</td><td>Planned</td></tr>
+            <tr><td>Google Play</td><td>—</td><td>Not used</td></tr>
+          </tbody>
+        </table>
+
+        <h2>The pipeline</h2>
+        <pre><code>tag v0.0.1-alpha
+  → android.yml: tests + debug build on every push
+  → release.yml:
+       restore keystore from repository secrets
+       ./gradlew :app:assembleRelease
+       apksigner verify --print-certs
+       sha256sum &gt; SHA256SUMS
+       actions/attest-build-provenance
+       upload artifact + checksums to the GitHub release
+  → pages.yml: deploy website/ to Cloudflare Pages</code></pre>
+
+        <h2>Signing</h2>
+        <p>
+          APKs are signed with a dedicated project key. The keystore is stored base64 in
+          GitHub Actions secrets, never in the repository, and the same key is used for
+          every release so updates install over one another.
+        </p>
+        <div class="callout">
+          <b>Alpha signing note.</b> The v0.0.1 key is a project key generated for this
+          first public build. Its SHA-256 fingerprint is published on the download page.
+          If the key rotates, the rotation will be announced with a new fingerprint and a
+          fresh install will be required.
+        </div>
+
+        <h2>Provenance</h2>
+        <p>
+          The release workflow requests a Sigstore-backed build attestation through
+          <code>actions/attest-build-provenance</code>. The attestation binds the APK
+          digest to the workflow, commit, and repository, and can be verified offline
+          against the public transparency log:
+        </p>
+        <pre><code>gh attestation verify origin-browser-0.0.1-alpha-arm64-v8a.apk \
+  --repo OriginLabs1/OriginBrowser</code></pre>
+
+        <h2>Why there is no Play Store build</h2>
+        <ul>
+          <li><strong>No gatekeeper.</strong> A privacy browser should not need a platform's permission to exist.</li>
+          <li><strong>No Play Services.</strong> The build has no dependency on Google's runtime.</li>
+          <li><strong>No policy churn.</strong> Store rules change; a direct channel does not.</li>
+          <li><strong>Verifiability.</strong> Users can check a signature and an attestation without a store in the middle.</li>
+        </ul>
+        <p>
+          The trade-off is real: installation requires allowing installs from a browser
+          or file manager. The download page walks through it, and the APK is signed so
+          Android can verify updates.
+        </p>
+
+        <h2>Versioning</h2>
+        <p>
+          Origin uses <code>0.0.x-alpha</code> until the core browsing loop and extension
+          bridge are complete. <code>versionCode</code> increments on every public build;
+          the changelog is in <code>CHANGELOG.md</code> and mirrored in release notes.
+        </p>
+
+        <div class="pager">
+          <a href="/docs/build/">← Build from source</a>
+          <a href="/docs/roadmap/">Roadmap &amp; status →</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="wrap"><div class="footer__bottom" style="margin-top:0;border-top:0"><span>© <span data-year>2026</span> Origin Labs · MPL-2.0</span><span class="legal"><a href="/">originbrowser.cculture.net</a><a href="https://github.com/OriginLabs1/OriginBrowser" rel="noopener">GitHub</a></span></div></div></footer>
+  <script src="/assets/js/site.js" defer></script>
+</body>
+</html>

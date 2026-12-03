@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Trust &amp; protections — Origin Browser</title>
+  <meta name="description" content="Every protection in Origin Browser, what it refuses, where the limits are, and the provenance of the binary.">
+  <meta name="theme-color" content="#070A08">
+  <link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://originbrowser.cculture.net/docs/trust/">
+  <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav is-scrolled">
+    <div class="nav__inner">
+      <a class="brand" href="/" aria-label="Origin Browser home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="105 15" transform="rotate(-58 32 32)"/><circle cx="45.5" cy="18.5" r="4.6" fill="#B9F26D"/><circle cx="32" cy="32" r="2.8" fill="currentColor"/></svg>Origin <em>Browser</em></a>
+      <nav class="nav__links" aria-label="Primary"><a href="/#ledger">Ledger</a><a href="/#extensions">Extensions</a><a href="/#trust">Trust</a><a href="/docs/">Docs</a></nav>
+      <a class="nav__cta" href="/download/">Download</a>
+      <button class="nav__toggle" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+    </div>
+    <div class="nav__sheet"><a href="/#ledger">Ledger</a><a href="/#extensions">Extensions</a><a href="/#trust">Trust</a><a href="/docs/">Documentation</a><a href="/download/">Download</a></div>
+  </header>
+
+  <main id="main">
+    <div class="wrap docs">
+      <aside class="docs__side">
+        <div class="docs__group"><h4>Start</h4><a href="/docs/">Overview</a><a href="/docs/roadmap/">Roadmap &amp; status</a></div>
+        <div class="docs__group"><h4>Design</h4><a href="/docs/architecture/">Architecture</a><a href="/docs/trust/" aria-current="page">Trust &amp; protections</a><a href="/docs/extensions/">Extension policy</a></div>
+        <div class="docs__group"><h4>Build &amp; ship</h4><a href="/docs/build/">Build from source</a><a href="/docs/release/">Release &amp; provenance</a></div>
+      </aside>
+
+      <article class="docs__body">
+        <span class="eyebrow">Design</span>
+        <h1>What Origin refuses,<br>and why.</h1>
+        <p class="lede">
+          Privacy claims are cheap. This page lists the actual settings, the behaviour
+          they produce, and — just as importantly — the places where the engine, not the
+          browser, makes the call.
+        </p>
+
+        <h2>Protection matrix</h2>
+        <table class="table">
+          <thead><tr><th>Setting</th><th>Origin value</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td>Tracking protection</td><td><code>STRICT</code></td><td>Blocks advertising, analytics, social, cryptomining and fingerprinting resources.</td></tr>
+            <tr><td>Social tracking</td><td>Strict</td><td>Social embeds do not load cross-site tracking pixels.</td></tr>
+            <tr><td>Cookies</td><td>First-party, isolated</td><td>Each site gets its own jar; cross-site cookies are not shared.</td></tr>
+            <tr><td>Private mode cookies</td><td><code>ACCEPT_NONE</code></td><td>Not cleared on exit — never stored.</td></tr>
+            <tr><td>Cookie purging</td><td>On</td><td>Short-lived tracking cookies are removed after use.</td></tr>
+            <tr><td>Query stripping</td><td>On (normal + private)</td><td>Known tracking parameters are stripped before navigation.</td></tr>
+            <tr><td>Insecure connections</td><td><code>HTTPS_ONLY</code></td><td>Plain HTTP is refused rather than silently upgraded.</td></tr>
+            <tr><td>Global Privacy Control</td><td>On</td><td>Sends <code>Sec-GPC: 1</code> with requests.</td></tr>
+            <tr><td>Encrypted DNS</td><td>DoH first</td><td>Uses Mozilla's Cloudflare resolver; falls back only if DoH is unreachable.</td></tr>
+            <tr><td>Form autofill</td><td>Off</td><td>Gecko's login autofill is disabled; Origin has no password vault in the alpha.</td></tr>
+            <tr><td>Remote debugging</td><td>Off</td><td>No USB/remote inspection surface.</td></tr>
+            <tr><td>Telemetry</td><td>Absent</td><td>No SDK, no endpoint, no upload path.</td></tr>
+          </tbody>
+        </table>
+
+        <h2>The Privacy Ledger</h2>
+        <p>
+          <code>ContentBlocking.Delegate</code> fires for each blocked resource. Origin
+          maps the anti-tracking bit flags to short categories, increments a counter in
+          memory, and writes to a private <code>SharedPreferences</code> file only at page
+          boundaries or when the activity pauses. Nothing is sent anywhere, because
+          nothing is built to send it.
+        </p>
+        <h3>What the number includes</h3>
+        <ul>
+          <li>Resources blocked by strict tracking protection.</li>
+          <li>Fingerprinting and cryptomining resources, classified separately.</li>
+          <li>Social and email tracking pixels.</li>
+        </ul>
+        <h3>What it does not include</h3>
+        <ul>
+          <li>Requests blocked by DNS, a proxy, or the network itself.</li>
+          <li>Cookies that were never requested because isolation prevented them.</li>
+          <li>Anything on another browser, another device, or another profile.</li>
+        </ul>
+        <div class="callout">
+          <b>Honest accounting.</b> A blocked request is a denied opportunity to track,
+          not a guarantee that no fingerprint exists. Origin reduces surface area; it
+          does not sell certainty.
+        </div>
+
+        <h2>Limits worth naming</h2>
+        <h3>DoH fallback</h3>
+        <p>
+          <code>TRR_MODE_FIRST</code> prefers the encrypted resolver and falls back to
+          the system resolver if DoH fails. This keeps captive portals and broken
+          networks usable, but it means DNS is not encrypted in every failure mode. A
+          strict-only mode is on the roadmap as an explicit, labelled choice.
+        </p>
+        <h3>Fingerprinting is not a toggle</h3>
+        <p>
+          Gecko blocks known fingerprinting resources and normalises some surfaces, but
+          a determined script can still correlate signals. Origin does not claim to defeat
+          fingerprinting; it refuses the obvious attempts and reports them.
+        </p>
+        <h3>HTTPS-only can break sites</h3>
+        <p>
+          That is the point. A plain-text site stays closed. Local development is the
+          exception: <code>localhost</code>, <code>127.0.0.1</code> and <code>[::1]</code>
+          resolve over HTTP so developers can test.
+        </p>
+
+        <h2 id="provenance">Provenance</h2>
+        <p>
+          Every public build is produced by the <code>release.yml</code> workflow from a
+          tagged commit, signed with a project key held outside the repository, and
+          published with a SHA-256 checksum and a GitHub build attestation. The APK and
+          the attestation are both downloadable; the certificate fingerprint is listed on
+          the <a href="/download/">download page</a> and in the README.
+        </p>
+        <p>
+          F-Droid metadata is maintained for a future reproducible build; until then,
+          GitHub Releases is the canonical source. There is no Play Store listing, and
+          the app does not include Play dependency metadata.
+        </p>
+
+        <h2>Reporting a problem</h2>
+        <p>
+          Security reports go to <a href="mailto:security@cculture.net">security@cculture.net</a>
+          or through GitHub's private vulnerability reporting. Please do not open a public
+          issue for an unfixed vulnerability. A full policy lives in
+          <a href="https://github.com/OriginLabs1/OriginBrowser/blob/main/SECURITY.md" rel="noopener">SECURITY.md</a>.
+        </p>
+
+        <div class="pager">
+          <a href="/docs/architecture/">← Architecture</a>
+          <a href="/docs/extensions/">Extension policy →</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="wrap"><div class="footer__bottom" style="margin-top:0;border-top:0"><span>© <span data-year>2026</span> Origin Labs · MPL-2.0</span><span class="legal"><a href="/">originbrowser.cculture.net</a><a href="https://github.com/OriginLabs1/OriginBrowser" rel="noopener">GitHub</a></span></div></div></footer>
+  <script src="/assets/js/site.js" defer></script>
+</body>
+</html>

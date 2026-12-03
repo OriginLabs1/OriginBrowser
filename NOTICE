@@ -1,0 +1,20 @@
+Origin Browser
+Copyright (c) 2026 Origin Labs
+
+This product is built on the shoulders of the open web:
+
+  * GeckoView and Gecko — Mozilla. Mozilla Public License 2.0.
+  * Firefox for Android (Fenix) and Mozilla Android Components — Mozilla.
+    Mozilla Public License 2.0.
+  * AndroidX and Jetpack Compose — The Android Open Source Project.
+    Apache License 2.0.
+  * Instrument Serif — The Instrument Serif Project Authors. SIL Open Font License 1.1.
+  * Sora — The Sora Project Authors. SIL Open Font License 1.1.
+
+Origin Browser's own source is released under the Mozilla Public License 2.0.
+See LICENSE for the full text.
+
+Gecko is a trademark of the Mozilla Foundation. Origin Browser is an independent
+project and is not affiliated with, endorsed by, or sponsored by Mozilla.
+Android is a trademark of Google LLC. Origin Browser is distributed outside of
+Google Play by deliberate choice.

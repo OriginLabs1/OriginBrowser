@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Roadmap &amp; status — Origin Browser</title>
+  <meta name="description" content="What ships in Origin Browser v0.0.1, what comes next, and what is deliberately out of scope.">
+  <meta name="theme-color" content="#070A08">
+  <link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://originbrowser.cculture.net/docs/roadmap/">
+  <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav is-scrolled">
+    <div class="nav__inner">
+      <a class="brand" href="/" aria-label="Origin Browser home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="105 15" transform="rotate(-58 32 32)"/><circle cx="45.5" cy="18.5" r="4.6" fill="#B9F26D"/><circle cx="32" cy="32" r="2.8" fill="currentColor"/></svg>Origin <em>Browser</em></a>
+      <nav class="nav__links" aria-label="Primary"><a href="/#ledger">Ledger</a><a href="/#extensions">Extensions</a><a href="/#trust">Trust</a><a href="/docs/">Docs</a></nav>
+      <a class="nav__cta" href="/download/">Download</a>
+      <button class="nav__toggle" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+    </div>
+    <div class="nav__sheet"><a href="/#ledger">Ledger</a><a href="/#extensions">Extensions</a><a href="/#trust">Trust</a><a href="/docs/">Documentation</a><a href="/download/">Download</a></div>
+  </header>
+
+  <main id="main">
+    <div class="wrap docs">
+      <aside class="docs__side">
+        <div class="docs__group"><h4>Start</h4><a href="/docs/">Overview</a><a href="/docs/roadmap/" aria-current="page">Roadmap &amp; status</a></div>
+        <div class="docs__group"><h4>Design</h4><a href="/docs/architecture/">Architecture</a><a href="/docs/trust/">Trust &amp; protections</a><a href="/docs/extensions/">Extension policy</a></div>
+        <div class="docs__group"><h4>Build &amp; ship</h4><a href="/docs/build/">Build from source</a><a href="/docs/release/">Release &amp; provenance</a></div>
+      </aside>
+
+      <article class="docs__body">
+        <span class="eyebrow">Start here</span>
+        <h1>What is real,<br>and what is next.</h1>
+        <p class="lede">
+          Origin is developed in public and versioned honestly. This page separates what
+          the current APK actually does from what the project intends to do, and names
+          the things it will never do.
+        </p>
+
+        <h2>v0.0.1 alpha — shipped</h2>
+        <table class="table">
+          <thead><tr><th>Area</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>GeckoView 161 runtime, arm64</td><td>Shipped</td></tr>
+            <tr><td>Strict ETP, HTTPS-only, cookie isolation, query stripping</td><td>Shipped</td></tr>
+            <tr><td>Encrypted DNS (DoH first), GPC</td><td>Shipped</td></tr>
+            <tr><td>Privacy Ledger with weekly local counters</td><td>Shipped</td></tr>
+            <tr><td>Ledger Home, browser chrome, sheets, Extensions Hub</td><td>Shipped</td></tr>
+            <tr><td>Extension policy engine + unit tests</td><td>Shipped</td></tr>
+            <tr><td>Signed release, checksums, build attestation</td><td>Shipped</td></tr>
+            <tr><td>Single-session browsing, back/forward, reload, share, copy</td><td>Shipped</td></tr>
+            <tr><td>WebExtension install / AMO browse</td><td>Not yet</td></tr>
+            <tr><td>Multiple tabs, history, downloads manager</td><td>Not yet</td></tr>
+            <tr><td>Per-site protection exceptions</td><td>Not yet</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <b>Read this before installing.</b> The alpha is a preview of the philosophy and
+          the engine. It is not a daily driver, it has no tab bar, and it does not yet
+          install extensions. If that is not useful to you, wait for v0.1.
+        </div>
+
+        <h2>v0.1 — the extension bridge</h2>
+        <ul>
+          <li>Install and update from Mozilla Add-ons through the Hub.</li>
+          <li>GeckoView <code>WebExtensionController</code> wired to the policy engine.</li>
+          <li>Request interception that calls <code>ExtensionPolicyEngine</code> before every network request.</li>
+          <li>Visible, persisted audit log with per-extension history.</li>
+          <li>Plain-language permission screens and host grant review.</li>
+          <li>Per-site protection exceptions, revocable in one tap.</li>
+        </ul>
+
+        <h2>v0.2 — everyday browsing</h2>
+        <ul>
+          <li>Multiple Gecko sessions with a compact tab switcher.</li>
+          <li>Private tabs backed by the same engine settings, no cookie store.</li>
+          <li>Download manager with a SAF picker; no background service.</li>
+          <li>History and bookmarks stored locally, exportable, never synced.</li>
+          <li>Signed <code>.xpi</code> sideload path.</li>
+        </ul>
+
+        <h2>v1.0 — stable</h2>
+        <ul>
+          <li>Reproducible builds and F-Droid submission.</li>
+          <li>Security review of the extension chokepoint and the ledger write path.</li>
+          <li>Localisation infrastructure (the alpha ships English only).</li>
+          <li>A stable update channel with a documented key rotation policy.</li>
+        </ul>
+
+        <h2>Not planned</h2>
+        <ul>
+          <li>Accounts, sync, or any server-side profile.</li>
+          <li>Telemetry, crash upload, A/B experiments, or remote configuration.</li>
+          <li>An advertising business or paid placement in the Hub.</li>
+          <li>A built-in VPN, crypto wallet, or news feed.</li>
+          <li>A Play Store build.</li>
+        </ul>
+        <p>
+          These are not "later" items. They conflict with the premise, and the premise is
+          the product.
+        </p>
+
+        <h2>How progress is reported</h2>
+        <p>
+          Every release has a changelog and a tag. Work in flight is visible in the
+          repository's issues and pull requests; there is no private roadmap. If a date
+          appears on this site it is a target, not a promise.
+        </p>
+
+        <div class="pager">
+          <a href="/docs/">← Overview</a>
+          <a href="/download/">Download the alpha →</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="wrap"><div class="footer__bottom" style="margin-top:0;border-top:0"><span>© <span data-year>2026</span> Origin Labs · MPL-2.0</span><span class="legal"><a href="/">originbrowser.cculture.net</a><a href="https://github.com/OriginLabs1/OriginBrowser" rel="noopener">GitHub</a></span></div></div></footer>
+  <script src="/assets/js/site.js" defer></script>
+</body>
+</html>

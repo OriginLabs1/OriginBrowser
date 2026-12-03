@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Extension policy — Origin Browser</title>
+  <meta name="description" content="Origin's extension threat model: sources, trust pipeline, one policy chokepoint, host grants and the audit log.">
+  <meta name="theme-color" content="#070A08">
+  <link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://originbrowser.cculture.net/docs/extensions/">
+  <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav is-scrolled">
+    <div class="nav__inner">
+      <a class="brand" href="/" aria-label="Origin Browser home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="105 15" transform="rotate(-58 32 32)"/><circle cx="45.5" cy="18.5" r="4.6" fill="#B9F26D"/><circle cx="32" cy="32" r="2.8" fill="currentColor"/></svg>Origin <em>Browser</em></a>
+      <nav class="nav__links" aria-label="Primary"><a href="/#ledger">Ledger</a><a href="/#extensions">Extensions</a><a href="/#trust">Trust</a><a href="/docs/">Docs</a></nav>
+      <a class="nav__cta" href="/download/">Download</a>
+      <button class="nav__toggle" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+    </div>
+    <div class="nav__sheet"><a href="/#ledger">Ledger</a><a href="/#extensions">Extensions</a><a href="/#trust">Trust</a><a href="/docs/">Documentation</a><a href="/download/">Download</a></div>
+  </header>
+
+  <main id="main">
+    <div class="wrap docs">
+      <aside class="docs__side">
+        <div class="docs__group"><h4>Start</h4><a href="/docs/">Overview</a><a href="/docs/roadmap/">Roadmap &amp; status</a></div>
+        <div class="docs__group"><h4>Design</h4><a href="/docs/architecture/">Architecture</a><a href="/docs/trust/">Trust &amp; protections</a><a href="/docs/extensions/" aria-current="page">Extension policy</a></div>
+        <div class="docs__group"><h4>Build &amp; ship</h4><a href="/docs/build/">Build from source</a><a href="/docs/release/">Release &amp; provenance</a></div>
+      </aside>
+
+      <article class="docs__body">
+        <span class="eyebrow">Design</span>
+        <h1>An open ecosystem<br>with one checkpoint.</h1>
+        <p class="lede">
+          Extensions are code with a network cable attached. Origin treats them that
+          way: signature verification, plain-language permissions, explicit host grants,
+          and a single policy function every outbound request must pass.
+        </p>
+
+        <div class="callout">
+          <b>Alpha status.</b> v0.0.1 ships the policy engine and its unit tests. The
+          GeckoView WebExtension bridge — install, update, and request interception — is
+          v0.1 work. The contract is fixed before the plumbing is connected, so the
+          bridge cannot quietly widen it.
+        </div>
+
+        <h2>Three sources</h2>
+        <table class="table">
+          <thead><tr><th>Source</th><th>Trust basis</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Mozilla Add-ons (AMO)</td><td>Mozilla signature and review; public catalogue.</td><td>v0.1</td></tr>
+            <tr><td>Origin Collection</td><td>Curated set, reviewed for permission honesty and upkeep.</td><td>v0.1</td></tr>
+            <tr><td>Signed <code>.xpi</code> sideload</td><td>Developer-supplied signature; user accepts the risk explicitly.</td><td>v0.2</td></tr>
+          </tbody>
+        </table>
+
+        <h2>The trust pipeline</h2>
+        <pre><code>install
+  → verify signature
+  → read manifest
+  → show permissions as sentences
+  → bind host grants (explicit or reviewed wildcard)
+  → enable
+
+request
+  → ExtensionPolicyEngine.evaluate(extensionId, url)
+  → Allow | Deny(reason)
+  → append AuditEntry (bounded, local)</code></pre>
+
+        <h3>Policy decisions</h3>
+        <p>
+          The engine is pure Kotlin, has no Android dependency, and is fully unit-tested.
+          It answers four questions in order: does the extension exist, is it enabled,
+          does it hold <code>NETWORK</code>, and does its grant set cover the host?
+        </p>
+        <pre><code>enum class DenialReason {
+    UNKNOWN_EXTENSION,
+    EXTENSION_DISABLED,
+    NETWORK_NOT_GRANTED,
+    HOST_NOT_GRANTED,
+}</code></pre>
+
+        <h3>Host matching</h3>
+        <ul>
+          <li><code>*</code> matches every host. It must be granted deliberately.</li>
+          <li><code>*.example.com</code> matches <code>example.com</code> and its subdomains.</li>
+          <li>Anything else is an exact host match.</li>
+          <li>Sibling-suffix tricks such as <code>example.com.evil.net</code> do not match.</li>
+        </ul>
+        <p>
+          The test suite pins these cases, including the classic wildcard mistakes, so a
+          future refactor cannot loosen them silently.
+        </p>
+
+        <h2>Audit log</h2>
+        <p>
+          Every evaluation appends an entry — allowed or denied, with the reason. The log
+          is bounded to 256 entries in the alpha to keep memory flat, and lives only in
+          the process. Persisting it to a user-visible screen is v0.1 work; the data model
+          is already shaped for it.
+        </p>
+
+        <h2>What extensions cannot do</h2>
+        <ul>
+          <li>Reach a host outside their grant set, regardless of <code>&lt;all_urls&gt;</code>.</li>
+          <li>Read another extension's storage or the audit log.</li>
+          <li>Request network access implicitly — it is a declared, displayed permission.</li>
+          <li>Change protections. Origin's ETP, HTTPS-only and cookie policy are not extension surfaces.</li>
+          <li>Install silently. Every source path requires a user action.</li>
+        </ul>
+
+        <h2>Designing an extension for Origin</h2>
+        <p>
+          Write a standard Manifest V3-style WebExtension. Keep host permissions
+          minimal, declare <code>NETWORK</code> only if you actually fetch, and expect
+          the user to see your grants in plain language. Extensions that need
+          <code>&lt;all_urls&gt;</code> will be treated as what they are: a broad
+          request that deserves scrutiny.
+        </p>
+
+        <div class="pager">
+          <a href="/docs/trust/">← Trust &amp; protections</a>
+          <a href="/docs/build/">Build from source →</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="wrap"><div class="footer__bottom" style="margin-top:0;border-top:0"><span>© <span data-year>2026</span> Origin Labs · MPL-2.0</span><span class="legal"><a href="/">originbrowser.cculture.net</a><a href="https://github.com/OriginLabs1/OriginBrowser" rel="noopener">GitHub</a></span></div></div></footer>
+  <script src="/assets/js/site.js" defer></script>
+</body>
+</html>

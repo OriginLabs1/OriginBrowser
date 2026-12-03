@@ -1,0 +1,38 @@
+# Gradle / Android
+.gradle/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing material — never commit keys
+keystore.properties
+*.jks
+*.keystore
+*.p12
+
+# Secrets / tooling
+.env
+.env.*
+!.env.example
+secrets/
+.wrangler/
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# Reverse-engineering scratch (local only, never uploaded)
+rea/
+*.apk
+!dist/*.apk
+
+# Local workspace metadata
+.origin/
+.kotlin/
