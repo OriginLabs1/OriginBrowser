@@ -92,6 +92,13 @@
           networks usable, but it means DNS is not encrypted in every failure mode. A
           strict-only mode is on the roadmap as an explicit, labelled choice.
         </p>
+        <h3>Engine list updates</h3>
+        <p>
+          Gecko maintains its own tracking-protection lists and may refresh them from
+          Mozilla through Remote Settings. Those requests are made by the engine, carry
+          no account or Origin identifier, and are not browsing history. Origin adds no
+          remote configuration of its own: nothing it fetches can change a protection.
+        </p>
         <h3>Fingerprinting is not a toggle</h3>
         <p>
           Gecko blocks known fingerprinting resources and normalises some surfaces, but

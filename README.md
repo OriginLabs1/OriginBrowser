@@ -109,6 +109,9 @@ gh attestation verify origin-browser-0.0.1-alpha-arm64-v8a.apk --repo OriginLabs
 
 No Google Play build exists, by design.
 
+Signing certificate SHA-256:
+`f3b9f7c80988a2b81a19022c370c2e824a2a8f6f664884537652d33846632fab`
+
 ## Extensions
 
 Origin will run real WebExtensions. Every request passes one policy function before it

@@ -29,7 +29,9 @@ class OriginApplication : Application() {
             .build()
 
         val settings = GeckoRuntimeSettings.Builder()
-            .aboutConfigEnabled(true)
+            // about:config is a debugging aid, not a user-facing escape hatch. Keep it
+            // out of release builds so the hardened defaults cannot be edited away.
+            .aboutConfigEnabled(BuildConfig.DEBUG)
             .javaScriptEnabled(true)
             .allowInsecureConnections(GeckoRuntimeSettings.HTTPS_ONLY)
             .contentBlocking(blocking)
