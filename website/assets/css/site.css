@@ -1229,3 +1229,32 @@ p { margin: 0; }
   .btn-row { align-items: stretch; }
   .btn-note { width: 100%; text-align: center; }
 }
+
+/* Download QR */
+.dl-grid {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: clamp(28px, 5vw, 56px);
+  padding: 40px 0 64px;
+  align-items: start;
+}
+.qr-card {
+  display: grid;
+  grid-template-columns: 164px 1fr;
+  gap: 16px;
+  align-items: center;
+  margin: 20px 0 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(242,238,227,.02);
+}
+.qr-card__code { background: #f2eee3; border-radius: 14px; padding: 10px; line-height: 0; }
+.qr-card__code img { display:block; width:100%; height:auto; }
+.qr-card__title { font-family: var(--sans); font-size: 20px; font-weight: 600; line-height: 1.2; margin: 8px 0 4px; color: var(--ivory); }
+.qr-card__title em { font-style: normal; color: var(--lime); }
+.qr-card__note { font-size: 11px; line-height: 1.6; color: var(--muted); margin: 0; }
+.qr-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.qr-actions__btn { flex:1 1 120px; min-height:40px; padding:10px 12px; font-size:10px; width:auto; }
+@media (max-width: 1000px) { .dl-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .qr-card { grid-template-columns: 1fr; } .qr-card__code { max-width: 220px; } .qr-actions__btn { width:100%; } }

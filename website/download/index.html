@@ -63,41 +63,54 @@
         </table>
       </div>
 
-      <aside class="dl-card">
+      <aside class="dl-card" aria-label="Download and verify">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
           <span class="label">Origin Browser</span>
           <span style="font-size:9px;font-weight:600;letter-spacing:.14em;color:#B9F26D;border:1px solid rgba(185,242,109,.3);border-radius:999px;padding:4px 10px">ALPHA</span>
         </div>
-        <h2 class="h3" style="margin-top:14px;font-size:26px">v0.0.1</h2>
-        <p style="font-size:11px;color:var(--muted-2);margin-top:4px">Ledger Preview · build 1</p>
+        <h2 class="h3" style="margin-top:14px;font-size:26px">v0.0.2-alpha</h2>
+        <p style="font-size:11px;color:var(--muted-2);margin-top:4px">Redesigned UI · Google Sans · build 2</p>
+
+        <div class="qr-card">
+          <div class="qr-card__code">
+            <img src="/assets/img/app-download-qr.svg" width="164" height="164" alt="QR code for Origin Browser APK download" loading="lazy" decoding="async">
+          </div>
+          <div class="qr-card__meta">
+            <span class="eyebrow">Scan to install</span>
+            <p class="qr-card__title">Direct app <em>link</em></p>
+            <p class="qr-card__note">Point your camera at the QR code or copy the link below.</p>
+          </div>
+        </div>
 
         <div style="margin-top:22px">
           <div class="dl-card__row"><span>Platform</span><b>Android 8.0+</b></div>
           <div class="dl-card__row"><span>Architecture</span><b>arm64-v8a</b></div>
           <div class="dl-card__row"><span>Engine</span><b>GeckoView 161</b></div>
-          <div class="dl-card__row"><span>Size</span><b>190 MB</b></div>
           <div class="dl-card__row"><span>License</span><b>MPL-2.0</b></div>
-          <div class="dl-card__row"><span>Published</span><b>3 December 2026</b></div>
         </div>
 
         <a class="btn btn--primary" href="https://github.com/OriginLabs1/OriginBrowser/releases/download/v0.0.2-alpha/origin-browser-0.0.2-alpha-arm64-v8a.apk" rel="noopener">
           Download APK
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2v8m0 0 3.2-3.2M8 10 4.8 6.8M3 13h10"/></svg>
         </a>
-        <a class="btn btn--ghost" href="https://github.com/OriginLabs1/OriginBrowser/releases/download/v0.0.2-alpha/SHA256SUMS" rel="noopener" style="margin-top:10px">Download SHA256SUMS</a>
 
-        <div class="hash">
-          <b>SHA-256</b>
-          <span id="sha">7ef10bfb59cd774f8204fc4540781b30d4815240598c504cb9795ce755fc37ad</span>
+        <div class="cmd" style="margin-top:10px">
+          <span id="app-link">https://github.com/OriginLabs1/OriginBrowser/releases/download/v0.0.2-alpha/origin-browser-0.0.2-alpha-arm64-v8a.apk</span>
+          <button class="cmd__copy" data-copy="https://github.com/OriginLabs1/OriginBrowser/releases/download/v0.0.2-alpha/origin-browser-0.0.2-alpha-arm64-v8a.apk" aria-label="Copy app link">Copy</button>
         </div>
+        <div class="qr-actions">
+          <button class="btn btn--ghost qr-actions__btn" data-copy="https://github.com/OriginLabs1/OriginBrowser/releases/download/v0.0.2-alpha/origin-browser-0.0.2-alpha-arm64-v8a.apk" data-copy-label="Copy app link">Copy app link</button>
+          <button class="btn btn--ghost qr-actions__btn" id="share-app-link" data-share-url="https://github.com/OriginLabs1/OriginBrowser/releases/download/v0.0.2-alpha/origin-browser-0.0.2-alpha-arm64-v8a.apk" data-share-title="Origin Browser" data-share-text="Download Origin Browser v0.0.2-alpha">Share</button>
+          <a class="btn btn--ghost qr-actions__btn" href="/assets/img/app-download-qr.svg" download="origin-browser-v0.0.2-alpha-qr.svg">Download QR</a>
+        </div>
+
         <div class="hash">
           <b>Signing certificate · SHA-256</b>
           <span>f3b9f7c80988a2b81a19022c370c2e824a2a8f6f664884537652d33846632fab</span>
         </div>
 
         <p style="font-size:9.5px;line-height:1.7;color:var(--muted-2);margin-top:16px">
-          Verify with <code style="font-size:9px">sha256sum</code>. Attestation and full
-          release notes are on the GitHub release.
+          Verify with <code style="font-size:9px">sha256sum</code> and GitHub attestation after download.
         </p>
       </aside>
     </section>

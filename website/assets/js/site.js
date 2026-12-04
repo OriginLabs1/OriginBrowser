@@ -48,14 +48,46 @@
   document.querySelectorAll("[data-copy]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var value = btn.getAttribute("data-copy");
-      var original = btn.textContent;
+      var original = btn.getAttribute("data-copy-label") || btn.textContent;
       var done = function () {
         btn.textContent = "Copied";
         setTimeout(function () { btn.textContent = original; }, 1600);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(value).then(done, function () {});
+        navigator.clipboard.writeText(value).then(done, function () {
+          fallbackCopy(value, done);
+        });
+      } else {
+        fallbackCopy(value, done);
       }
     });
   });
+
+  function fallbackCopy(value, done) {
+    var ta = document.createElement("textarea");
+    ta.value = value;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { if (document.execCommand("copy")) done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  var share = document.getElementById("share-app-link");
+  if (share) {
+    share.addEventListener("click", async function () {
+      var url = share.getAttribute("data-share-url");
+      var title = share.getAttribute("data-share-title") || "Origin Browser";
+      var text = share.getAttribute("data-share-text") || "Download Origin Browser";
+      if (navigator.share) {
+        try { await navigator.share({ title: title, text: text, url: url }); return; } catch (e) {}
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          var original = share.textContent; share.textContent = "Link copied"; setTimeout(function(){ share.textContent = original; }, 1600);
+        });
+      }
+    });
+  }
 })();
