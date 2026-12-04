@@ -5,6 +5,18 @@ All notable changes to Origin Browser are documented here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) with an explicit
 `-alpha` suffix while the browsing loop is incomplete.
 
+## [0.0.2-alpha] — 2026-12-04
+
+### Changed
+- Redesigned the native mobile UI/UX (Compose): new home command center, browser chrome, bottom bar, sheets, and Extensions screen, keeping the Origin color palette.
+- Replaced all app and website typography with **Google Sans** only (removed Instrument Serif/Sora fonts and OFL font files).
+- Renamed “Extensions Hub” to **Extensions** across app, docs, and website.
+- Compressed native libraries in APK packaging (`useLegacyPackaging = true`) to reduce download size; Android extracts them on install.
+
+### Fixed
+- Privacy Ledger category snapshot is now Compose-observable, so category breakdowns update reliably.
+- Added `enableOnBackInvokedCallback` manifest opt-in and cleaned deprecated AutoMirrored icon usage.
+
 ## [0.0.1-alpha] — 2026-12-03
 
 First public build. Arm64 only, Android 8.0+.
@@ -40,4 +52,5 @@ First public build. Arm64 only, Android 8.0+.
 - English only.
 - Not reproducible bit-for-bit; F-Droid work is planned.
 
+[0.0.2-alpha]: https://github.com/OriginLabs1/OriginBrowser/releases/tag/v0.0.2-alpha
 [0.0.1-alpha]: https://github.com/OriginLabs1/OriginBrowser/releases/tag/v0.0.1-alpha

@@ -110,12 +110,12 @@ export ORIGIN_KEY_PASSWORD=…
         </div>
 
         <h2>Verify a download</h2>
-        <pre><code>sha256sum origin-browser-0.0.1-alpha-arm64-v8a.apk
-gh attestation verify origin-browser-0.0.1-alpha-arm64-v8a.apk \
+        <pre><code>sha256sum origin-browser-0.0.2-alpha-arm64-v8a.apk
+gh attestation verify origin-browser-0.0.2-alpha-arm64-v8a.apk \
   --repo OriginLabs1/OriginBrowser
 
 # Signing certificate fingerprint
-apksigner verify --print-certs origin-browser-0.0.1-alpha-arm64-v8a.apk</code></pre>
+apksigner verify --print-certs origin-browser-0.0.2-alpha-arm64-v8a.apk</code></pre>
 
         <h2>Project layout</h2>
         <pre><code>app/src/main/java/cc/origin/browser/

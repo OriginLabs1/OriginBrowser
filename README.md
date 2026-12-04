@@ -107,8 +107,8 @@ Download the arm64 APK from [Releases](https://github.com/OriginLabs1/OriginBrow
 allow installs from that source, and open the file. Verify with:
 
 ```bash
-sha256sum origin-browser-0.0.1-alpha-arm64-v8a.apk
-gh attestation verify origin-browser-0.0.1-alpha-arm64-v8a.apk --repo OriginLabs1/OriginBrowser
+sha256sum origin-browser-0.0.2-alpha-arm64-v8a.apk
+gh attestation verify origin-browser-0.0.2-alpha-arm64-v8a.apk --repo OriginLabs1/OriginBrowser
 ```
 
 No Google Play build exists, by design.

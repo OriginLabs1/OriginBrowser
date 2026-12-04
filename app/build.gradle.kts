@@ -21,8 +21,8 @@ android {
         applicationId = "cc.origin.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.0.1-alpha"
+        versionCode = 2
+        versionName = "0.0.2-alpha"
 
         // GeckoView 161 ships arm64-v8a and x86_64. Public alpha targets phones.
         ndk {

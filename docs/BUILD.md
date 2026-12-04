@@ -50,9 +50,9 @@ it to `origin-browser-<version>-arm64-v8a.apk` before publishing.
 ## Verify
 
 ```bash
-sha256sum origin-browser-0.0.1-alpha-arm64-v8a.apk
-apksigner verify --print-certs origin-browser-0.0.1-alpha-arm64-v8a.apk
-gh attestation verify origin-browser-0.0.1-alpha-arm64-v8a.apk \
+sha256sum origin-browser-0.0.2-alpha-arm64-v8a.apk
+apksigner verify --print-certs origin-browser-0.0.2-alpha-arm64-v8a.apk
+gh attestation verify origin-browser-0.0.2-alpha-arm64-v8a.apk \
   --repo OriginLabs1/OriginBrowser
 ```
 

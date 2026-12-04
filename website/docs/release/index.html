@@ -52,7 +52,7 @@
         </table>
 
         <h2>The pipeline</h2>
-        <pre><code>tag v0.0.1-alpha
+        <pre><code>tag v0.0.2-alpha
   → android.yml: tests + debug build on every push
   → release.yml:
        restore keystore from repository secrets
@@ -83,7 +83,7 @@
           digest to the workflow, commit, and repository, and can be verified offline
           against the public transparency log:
         </p>
-        <pre><code>gh attestation verify origin-browser-0.0.1-alpha-arm64-v8a.apk \
+        <pre><code>gh attestation verify origin-browser-0.0.2-alpha-arm64-v8a.apk \
   --repo OriginLabs1/OriginBrowser</code></pre>
 
         <h2>Why there is no Play Store build</h2>
