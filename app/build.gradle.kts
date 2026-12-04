@@ -85,6 +85,8 @@ android {
 
     packaging {
         jniLibs {
+            // Compress native libs in the APK for much smaller downloads. They are extracted on install.
+            useLegacyPackaging = true
             // No NDK host toolchain on this builder; keep Gecko's shipped symbols as-is.
             keepDebugSymbols += "**/*.so"
         }

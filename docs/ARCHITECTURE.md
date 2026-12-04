@@ -40,7 +40,7 @@ tabs are planned for v0.2 using Gecko's session model, not a WebView workaround.
 - the optional `BrowserEngine` (null until first navigation)
 - whether the Ledger Home or the browser is visible
 - the active sheet (`Menu`, `Ledger`, `Protections`, `About`)
-- overlay state for the Extensions Hub
+- overlay state for the Extensions
 
 There is no ViewModel factory, DI graph or navigation library. Back handling is a
 single `BackHandler` delegating to `AppModel.handleBack()`.

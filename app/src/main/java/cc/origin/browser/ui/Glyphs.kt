@@ -72,8 +72,15 @@ fun ShieldGlyph(
         drawPath(
             path = path,
             color = tint,
-            style = Stroke(width = 1.4.dp.toPx(), join = StrokeJoin.Round),
+            style = Stroke(width = 1.6.dp.toPx(), join = StrokeJoin.Round),
         )
+        // check mark
+        val check = Path().apply {
+            moveTo(w * 0.32f, h * 0.52f)
+            lineTo(w * 0.45f, h * 0.64f)
+            lineTo(w * 0.68f, h * 0.38f)
+        }
+        drawPath(check, tint, style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
@@ -88,11 +95,11 @@ fun PuzzleGlyph(
         val s = min(size.width, size.height)
         val gap = s * 0.09f
         val cell = (s - gap) / 2f
-        val corner = CornerRadius(s * 0.09f)
+        val corner = CornerRadius(s * 0.12f)
 
-        drawRoundRect(tint.copy(alpha = 0.18f), Offset(0f, 0f), Size(cell, cell), corner)
-        drawRoundRect(tint.copy(alpha = 0.18f), Offset(cell + gap, 0f), Size(cell, cell), corner)
-        drawRoundRect(tint.copy(alpha = 0.18f), Offset(0f, cell + gap), Size(cell, cell), corner)
+        drawRoundRect(tint.copy(alpha = 0.22f), Offset(0f, 0f), Size(cell, cell), corner)
+        drawRoundRect(tint.copy(alpha = 0.22f), Offset(cell + gap, 0f), Size(cell, cell), corner)
+        drawRoundRect(tint.copy(alpha = 0.22f), Offset(0f, cell + gap), Size(cell, cell), corner)
         drawRoundRect(accent, Offset(cell + gap, cell + gap), Size(cell, cell), corner)
     }
 }

@@ -23,7 +23,7 @@ First public build. Arm64 only, Android 8.0+.
   error state.
 - System link handling: `http`/`https` VIEW intents (single task, in-place) and a
   browser-role request so Origin can be chosen as the default browser.
-- Extensions Hub: sources, trust pipeline, honest alpha status, policy core summary.
+- Extensions: sources, trust pipeline, honest alpha status, policy core summary.
 - Sheets: menu, ledger breakdown, protections matrix, about.
 - Extension policy engine: signature-agnostic profile model, four denial reasons,
   wildcard host matching and a bounded 256-entry audit log, with unit tests.

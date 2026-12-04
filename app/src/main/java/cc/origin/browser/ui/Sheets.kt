@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -44,21 +46,22 @@ fun OriginSheet(model: AppModel) {
         sheetState = state,
         containerColor = OriginColors.Deep,
         contentColor = OriginColors.Ivory,
-        scrimColor = Color.Black.copy(alpha = 0.6f),
+        scrimColor = Color.Black.copy(alpha = 0.65f),
         dragHandle = null,
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 22.dp, end = 22.dp, top = 20.dp, bottom = 26.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 28.dp),
         ) {
             Box(
                 Modifier
                     .align(Alignment.CenterHorizontally)
-                    .size(width = 34.dp, height = 3.dp)
-                    .clip(RoundedCornerShape(50))
+                    .size(width = 40.dp, height = 4.dp)
+                    .clip(CircleShape)
                     .background(OriginColors.Line),
             )
             Spacer(Modifier.height(20.dp))
@@ -76,36 +79,46 @@ fun OriginSheet(model: AppModel) {
 @Composable
 private fun MenuSheet(model: AppModel) {
     val address = model.engine?.url.orEmpty()
+    SheetHeader("Menu", "Where you want to go next")
 
-    Text("MENU", color = OriginColors.Moss, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
-    Spacer(Modifier.height(14.dp))
-
-    MenuRow("Home", "Ledger and quick paths") { model.goHome() }
-    MenuRow("Extensions Hub", "AMO, curated collection, sideload") { model.openExtensions() }
-    MenuRow("Protections", "What is on, and what is refused") { model.sheet = Sheet.Protections }
+    MenuRow("Home", "Return to your private start screen") { model.goHome() }
+    MenuRow("Extensions", "AMO, curated collection, sideload") { model.openExtensions() }
+    MenuRow("Protections", "What Origin blocks by default") { model.sheet = Sheet.Protections }
     if (address.isNotBlank()) {
-        MenuRow("Copy address", address) { model.copyAddress() }
-        MenuRow("Share", "Send this page through another app") { model.shareAddress() }
+        MenuRow("Copy address", address, singleLine = true) { model.copyAddress() }
+        MenuRow("Share page", "Send this page to another app") { model.shareAddress() }
     }
-    MenuRow("Make Origin your browser", "System default-browser request") { model.requestDefaultBrowser() }
-    MenuRow("About Origin", "Version, license, links") { model.sheet = Sheet.About }
+    MenuRow("Set as default browser", "Open system default-browser settings") { model.requestDefaultBrowser() }
+    MenuRow("About Origin", "Version, license, and project links") { model.sheet = Sheet.About }
 }
 
 @Composable
-private fun MenuRow(title: String, subtitle: String, onClick: () -> Unit) {
-    Row(
+private fun MenuRow(title: String, subtitle: String, singleLine: Boolean = false, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(18.dp),
+        color = OriginColors.Surface.copy(alpha = 0.65f),
+        border = BorderStroke(1.dp, OriginColors.Line.copy(alpha = 0.7f)),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 13.dp, horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(vertical = 4.dp),
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, color = OriginColors.Ivory, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, color = OriginColors.Muted, fontSize = 10.5.sp, maxLines = 1)
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, color = OriginColors.Ivory, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    subtitle,
+                    color = OriginColors.Muted,
+                    fontSize = 11.sp,
+                    maxLines = if (singleLine) 1 else 2,
+                )
+            }
+            Text("›", color = OriginColors.Moss, fontSize = 20.sp)
         }
-        Text("→", color = OriginColors.Moss, fontSize = 13.sp)
     }
 }
 
@@ -115,66 +128,67 @@ private fun LedgerSheet(model: AppModel) {
     val total = model.ledger.weekTotal
     val max = categories.maxOfOrNull { it.value }?.coerceAtLeast(1L) ?: 1L
 
-    SectionLabel("PRIVACY LEDGER")
-    Spacer(Modifier.height(8.dp))
-    Row(verticalAlignment = Alignment.Bottom) {
-        Text(
-            text = formatCount(total),
-            color = OriginColors.Ivory,
-            fontFamily = Instrument,
-            fontSize = 40.sp,
-            lineHeight = 42.sp,
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = "trackers denied\nthis week",
-            color = OriginColors.Muted,
-            fontSize = 10.5.sp,
-            lineHeight = 15.sp,
-            modifier = Modifier.padding(bottom = 4.dp),
-        )
-    }
-    Spacer(Modifier.height(4.dp))
-    Text(
-        text = "Stored only on this device. Cleared every Monday.",
-        color = OriginColors.Moss,
-        fontSize = 10.sp,
-    )
+    SheetHeader("Privacy Ledger", "Stored only on this device. Resets weekly.")
 
-    Spacer(Modifier.height(20.dp))
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = OriginColors.Surface,
+        border = BorderStroke(1.dp, OriginColors.Line),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(formatCount(total), color = OriginColors.Lime, fontFamily = GoogleSans, fontSize = 44.sp, lineHeight = 44.sp)
+                Text("trackers denied this week", color = OriginColors.Muted, fontSize = 12.sp)
+            }
+            Box(
+                Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(OriginColors.Lime.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                ShieldGlyph(Modifier.size(24.dp), tint = OriginColors.Lime)
+            }
+        }
+    }
+
+    Spacer(Modifier.height(18.dp))
 
     if (categories.isEmpty()) {
         Text(
-            text = "No trackers yet. Load a page and the ledger starts counting — " +
-                "locally, with no server involved.",
+            "No trackers blocked yet. Browse a page and the ledger will fill in locally.",
             color = OriginColors.Muted,
             fontSize = 12.sp,
             lineHeight = 19.sp,
         )
     } else {
+        SectionHeader("BY CATEGORY")
+        Spacer(Modifier.height(10.dp))
         categories.forEachIndexed { index, (label, value) ->
             val tint = when (index % 3) {
                 0 -> OriginColors.Lime
                 1 -> OriginColors.Copper
                 else -> OriginColors.Moss
             }
-            Column(Modifier.padding(vertical = 7.dp)) {
-                Row {
-                    Text(label, color = OriginColors.Ivory, fontSize = 11.5.sp, modifier = Modifier.weight(1f))
+            Column(Modifier.padding(vertical = 8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(label, color = OriginColors.Ivory, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                     Text(formatCount(value), color = OriginColors.Muted, fontSize = 11.sp)
                 }
-                Spacer(Modifier.height(5.dp))
+                Spacer(Modifier.height(6.dp))
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(50))
+                        .height(6.dp)
+                        .clip(CircleShape)
                         .background(OriginColors.SurfaceHigh),
                 ) {
                     Box(
                         Modifier
-                            .fillMaxWidth(value.toFloat() / max.toFloat())
-                            .height(4.dp)
+                            .fillMaxWidth((value.toFloat() / max.toFloat()).coerceIn(0.02f, 1f))
+                            .height(6.dp)
+                            .clip(CircleShape)
                             .background(tint),
                     )
                 }
@@ -182,103 +196,117 @@ private fun LedgerSheet(model: AppModel) {
         }
     }
 
-    Spacer(Modifier.height(20.dp))
-    Text(
-        text = "Origin never transmits ledger data. There is no analytics endpoint to " +
-            "send it to.",
-        color = OriginColors.Moss,
-        fontSize = 9.5.sp,
-        lineHeight = 15.sp,
-    )
+    Spacer(Modifier.height(18.dp))
+    InfoCallout("Origin never transmits ledger data. There is no analytics endpoint to send it to.")
 }
 
 @Composable
 private fun ProtectionsSheet() {
-    SectionLabel("HARD DEFAULTS")
-    Spacer(Modifier.height(8.dp))
-    Text(
-        "Protections that are not switches.",
-        style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
-        color = OriginColors.Ivory,
-    )
-    Spacer(Modifier.height(14.dp))
+    SheetHeader("Hard defaults", "Protections that are on — not toggles buried in settings.")
 
-    listOf(
-        "Strict ETP" to "Trackers, cryptominers, fingerprinters and social pixels denied by default.",
+    val items = listOf(
+        "Strict ETP" to "Trackers, cryptominers, fingerprinters and social pixels blocked by default.",
         "HTTPS only" to "Plain-text loads are refused, not silently upgraded.",
-        "First-party cookie isolation" to "Every site gets its own jar. Cross-site cookies are blocked.",
-        "Private mode = no cookies" to "Not 'cleared on exit'. Absent.",
-        "Query stripping" to "Known tracking parameters are stripped from navigations.",
-        "Encrypted DNS" to "DoH first, with a resolver we can name.",
-        "No telemetry" to "No crash pings, no usage pings, no account. The app cannot phone home.",
-        "Deny-by-default permissions" to "Camera, mic, location and notifications are asked for, never assumed.",
-    ).forEach { (title, body) ->
-        Row(Modifier.padding(vertical = 7.dp)) {
-            Box(
-                Modifier
-                    .padding(top = 5.dp)
-                    .size(5.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(OriginColors.Lime),
-            )
-            Spacer(Modifier.width(12.dp))
-            Column {
-                Text(title, color = OriginColors.Ivory, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
-                Text(body, color = OriginColors.Muted, fontSize = 10.5.sp, lineHeight = 16.sp)
+        "Cookie isolation" to "First-party isolation; private mode accepts no cookies.",
+        "Query stripping" to "Known tracking parameters are removed from navigations.",
+        "Encrypted DNS" to "DoH first, using a named resolver.",
+        "No telemetry" to "No crash pings, usage pings, account, or remote config.",
+        "Deny-by-default prompts" to "Camera, mic, location and notifications are never assumed.",
+    )
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.forEach { (title, body) ->
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = OriginColors.Surface.copy(alpha = 0.65f),
+                border = BorderStroke(1.dp, OriginColors.Line.copy(alpha = 0.7f)),
+            ) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
+                    Box(Modifier.padding(top = 6.dp).size(6.dp).clip(CircleShape).background(OriginColors.Lime))
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(title, color = OriginColors.Ivory, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(2.dp))
+                        Text(body, color = OriginColors.Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                    }
+                }
             }
         }
     }
 
-    Spacer(Modifier.height(8.dp))
-    Text(
-        "Per-site exceptions exist in v0.1 — visible, revocable, never silent.",
-        color = OriginColors.Moss,
-        fontSize = 9.5.sp,
-    )
+    Spacer(Modifier.height(14.dp))
+    InfoCallout("Per-site exceptions are planned as visible, revocable controls — never silent defaults.")
 }
 
 @Composable
 private fun AboutSheet() {
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        OrbitMark(Modifier.size(54.dp))
-    }
-    Spacer(Modifier.height(12.dp))
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        Box(
+            Modifier.size(72.dp).clip(RoundedCornerShape(22.dp)).background(OriginColors.Surface),
+            contentAlignment = Alignment.Center,
+        ) {
+            OrbitMark(Modifier.size(40.dp))
+        }
+        Spacer(Modifier.height(14.dp))
         Text("Origin Browser", style = androidx.compose.material3.MaterialTheme.typography.headlineMedium, color = OriginColors.Ivory)
+        Spacer(Modifier.height(4.dp))
+        Text("v${BuildConfig.VERSION_NAME} · Gecko 161 · arm64", color = OriginColors.Muted, fontSize = 11.sp)
     }
-    Spacer(Modifier.height(4.dp))
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Text(
-            "v${BuildConfig.VERSION_NAME} · Gecko 161 · arm64",
-            color = OriginColors.Muted,
-            fontSize = 10.sp,
-        )
-    }
-    Spacer(Modifier.height(18.dp))
+
+    Spacer(Modifier.height(20.dp))
     Text(
-        text = "A browser that keeps its promises quietly. Built on GeckoView, licensed " +
-            "MPL-2.0, distributed outside app stores with signed builds and " +
-            "verifiable provenance.",
+        "A browser that keeps its promises quietly. Built on GeckoView, licensed MPL-2.0, distributed with signed builds and verifiable provenance.",
         color = OriginColors.Muted,
-        fontSize = 11.5.sp,
-        lineHeight = 18.sp,
+        fontSize = 12.sp,
+        lineHeight = 19.sp,
     )
-    Spacer(Modifier.height(14.dp))
-    listOf(
-        "Website" to "https://originbrowser.cculture.net",
-        "Source" to "https://github.com/OriginLabs1/OriginBrowser",
+
+    Spacer(Modifier.height(16.dp))
+    val links = listOf(
+        "Website" to "originbrowser.cculture.net",
+        "Source" to "github.com/OriginLabs1/OriginBrowser",
         "License" to "MPL-2.0 · GeckoView © Mozilla",
-    ).forEach { (label, value) ->
-        Row(Modifier.padding(vertical = 5.dp)) {
-            Text(label, color = OriginColors.Moss, fontSize = 9.5.sp, modifier = Modifier.width(64.dp).padding(top = 1.dp))
-            Text(value, color = OriginColors.Ivory, fontSize = 10.5.sp)
+    )
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = OriginColors.Surface.copy(alpha = 0.65f),
+        border = BorderStroke(1.dp, OriginColors.Line.copy(alpha = 0.7f)),
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            links.forEach { (label, value) ->
+                Row {
+                    Text(label, color = OriginColors.Moss, fontSize = 10.sp, modifier = Modifier.width(64.dp))
+                    Text(value, color = OriginColors.Ivory, fontSize = 11.sp)
+                }
+            }
         }
     }
+
     Spacer(Modifier.height(14.dp))
-    Text(
-        text = "Alpha software. Expect rough edges, not a polished daily driver — yet.",
-        color = OriginColors.Copper,
-        fontSize = 9.5.sp,
-        lineHeight = 15.sp,
-    )
+    InfoCallout("Alpha software. Expect rough edges — not a polished daily driver yet.", tint = OriginColors.Copper)
+}
+
+@Composable
+private fun SheetHeader(title: String, subtitle: String) {
+    Text(title, style = androidx.compose.material3.MaterialTheme.typography.headlineMedium, color = OriginColors.Ivory)
+    Spacer(Modifier.height(4.dp))
+    Text(subtitle, color = OriginColors.Muted, fontSize = 12.sp, lineHeight = 18.sp)
+    Spacer(Modifier.height(18.dp))
+}
+
+@Composable
+private fun InfoCallout(text: String, tint: Color = OriginColors.Moss) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = tint.copy(alpha = 0.08f),
+        border = BorderStroke(1.dp, tint.copy(alpha = 0.16f)),
+    ) {
+        Text(
+            text,
+            color = OriginColors.Ivory.copy(alpha = 0.92f),
+            fontSize = 11.sp,
+            lineHeight = 17.sp,
+            modifier = Modifier.padding(14.dp),
+        )
+    }
 }

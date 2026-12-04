@@ -8,7 +8,7 @@ The website mirrors this page: <https://originbrowser.cculture.net/docs/roadmap/
 - [x] Strict ETP, HTTPS-only, cookie isolation, query stripping, cookie purging, GPC
 - [x] DoH-first encrypted DNS
 - [x] Privacy Ledger: weekly local counters, batched writes
-- [x] Ledger Home, browser chrome, sheets, Extensions Hub
+- [x] Ledger Home, browser chrome, sheets, Extensions
 - [x] Extension policy engine and unit tests
 - [x] Signed release, SHA-256, build attestation
 - [x] Single-session browsing, back/forward, reload/stop, share, copy

@@ -26,6 +26,8 @@ class LedgerStore(context: Context) {
 
     var weekTotal by mutableLongStateOf(0L)
         private set
+    var categories by mutableStateOf<Map<String, Long>>(emptyMap())
+        private set
 
     init {
         load()
@@ -34,11 +36,16 @@ class LedgerStore(context: Context) {
     fun record(category: String) {
         rolloverIfNeeded()
         counts[category] = (counts[category] ?: 0L) + 1L
-        weekTotal = counts.values.sum()
+        publish()
         dirty = true
     }
 
-    fun categories(): Map<String, Long> = counts.toMap()
+    fun categories(): Map<String, Long> = categories
+
+    private fun publish() {
+        weekTotal = counts.values.sum()
+        categories = counts.toMap()
+    }
 
     fun flush() {
         if (!dirty) return

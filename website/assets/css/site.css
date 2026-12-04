@@ -1,44 +1,8 @@
 /* ==========================================================================
    Origin Browser — originbrowser.cculture.net
    Design system: deep green-black, ivory type, one lime accent, copper for
-   caution. Instrument Serif for display, Sora for everything that works.
+   caution. Google Sans for the entire interface.
    ========================================================================== */
-
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("../fonts/instrument_serif.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("../fonts/instrument_serif_italic.ttf") format("truetype");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Sora";
-  src: url("../fonts/sora_light.ttf") format("truetype");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Sora";
-  src: url("../fonts/sora_regular.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Sora";
-  src: url("../fonts/sora_semibold.ttf") format("truetype");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
 
 :root {
   --void: #070a08;
@@ -53,8 +17,8 @@
   --lime: #b9f26d;
   --lime-soft: rgba(185, 242, 109, 0.12);
   --copper: #d8a06a;
-  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --sans: "Sora", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Google Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: var(--sans);
   --wrap: 1180px;
   --gutter: clamp(20px, 5vw, 48px);
   --radius: 20px;

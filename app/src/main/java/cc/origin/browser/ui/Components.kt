@@ -21,9 +21,9 @@ fun Tag(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(50),
-        color = OriginColors.SurfaceHigh,
-        border = BorderStroke(1.dp, OriginColors.Line),
+        shape = CircleShape,
+        color = color.copy(alpha = 0.12f),
+        border = BorderStroke(1.dp, color.copy(alpha = 0.18f)),
     ) {
         Text(
             text = text,
@@ -31,7 +31,7 @@ fun Tag(
             color = color,
             fontSize = 9.sp,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.3.sp,
+            letterSpacing = 1.2.sp,
         )
     }
 }
@@ -41,10 +41,10 @@ fun Chip(text: String) {
     Surface(shape = CircleShape, color = OriginColors.SurfaceHigh) {
         Text(
             text = text,
-            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
             color = OriginColors.Muted,
-            fontSize = 9.sp,
-            letterSpacing = 0.2.sp,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Medium,
         )
     }
 }
@@ -56,6 +56,6 @@ fun SectionLabel(text: String) {
         color = OriginColors.Moss,
         fontSize = 9.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.7.sp,
+        letterSpacing = 1.8.sp,
     )
 }

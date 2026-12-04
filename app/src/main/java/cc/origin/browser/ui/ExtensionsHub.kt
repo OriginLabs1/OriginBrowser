@@ -2,162 +2,171 @@ package cc.origin.browser.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/**
- * The Extensions Hub: where open extension support is explained, not hidden behind a
- * settings maze. v0.1 wires these cards to the GeckoView WebExtension bridge.
- */
 @Composable
 fun ExtensionsHub(onClose: () -> Unit) {
-    Column(
+    val status = WindowInsets.statusBars.asPaddingValues()
+    val nav = WindowInsets.navigationBars.asPaddingValues()
+
+    Box(
         Modifier
             .fillMaxSize()
-            .background(OriginColors.Void)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 22.dp),
+            .background(OriginColors.Void),
     ) {
-        Spacer(Modifier.height(14.dp))
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = "EXTENSIONS",
-                color = OriginColors.Moss,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 2.2.sp,
-            )
-            Spacer(Modifier.weight(1f))
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(OriginColors.Surface)
-                    .clickable(onClick = onClose),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Filled.Close,
-                    contentDescription = "Close",
-                    tint = OriginColors.Ivory,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-        }
-
-        Spacer(Modifier.height(20.dp))
-
-        Text(
-            text = "Open by design.\nGuarded by policy.",
-            style = androidx.compose.material3.MaterialTheme.typography.headlineLarge,
-            color = OriginColors.Ivory,
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(OriginColors.Deep, OriginColors.Void, OriginColors.Void)
+                    )
+                ),
         )
-        Spacer(Modifier.height(10.dp))
-        Text(
-            text = "Origin will run real WebExtensions — no walled garden, no store " +
-                "gatekeeper. Every extension request still passes a single policy " +
-                "chokepoint before it leaves the browser.",
-            color = OriginColors.Muted,
-            fontSize = 12.5.sp,
-            lineHeight = 20.sp,
-        )
-
-        Spacer(Modifier.height(20.dp))
-
-        SourceCard(
-            kicker = "SOURCE 01",
-            title = "Mozilla Add-ons",
-            body = "Browse and install from AMO, the public extension catalogue.",
-            status = "v0.1",
-            accent = OriginColors.Lime,
-        )
-        Spacer(Modifier.height(10.dp))
-        SourceCard(
-            kicker = "SOURCE 02",
-            title = "Origin Collection",
-            body = "A small curated set, reviewed for permission honesty and upkeep.",
-            status = "v0.1",
-            accent = OriginColors.Copper,
-        )
-        Spacer(Modifier.height(10.dp))
-        SourceCard(
-            kicker = "SOURCE 03",
-            title = "Sideload a signed .xpi",
-            body = "Developers and power users can install builds they trust directly.",
-            status = "v0.2",
-            accent = OriginColors.Moss,
-        )
-
-        Spacer(Modifier.height(22.dp))
-        SectionLabel("THE TRUST PIPELINE")
-        Spacer(Modifier.height(10.dp))
-
-        StepRow("01", "Signature", "The add-on's signature is verified before anything is parsed.")
-        StepRow("02", "Permissions", "Requested capabilities are shown in plain language, not manifest jargon.")
-        StepRow("03", "Policy review", "Host grants are explicit. Wildcards are a deliberate choice, never a default.")
-        StepRow("04", "Runtime chokepoint", "Each network request is evaluated and written to a local audit log.")
-
-        Spacer(Modifier.height(18.dp))
-
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = OriginColors.Surface,
-            border = BorderStroke(1.dp, OriginColors.Line),
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    top = status.calculateTopPadding() + 14.dp,
+                    bottom = nav.calculateBottomPadding() + 28.dp,
+                    start = 20.dp,
+                    end = 20.dp,
+                ),
         ) {
-            Column(Modifier.padding(16.dp)) {
-                Tag("HONEST STATUS", OriginColors.Copper)
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = "v0.0.1 alpha ships the policy engine, its tests, and this Hub. " +
-                        "The GeckoView WebExtension bridge lands in v0.1 — the contract " +
-                        "is fixed before the plumbing is connected.",
-                    color = OriginColors.Ivory,
-                    fontSize = 11.5.sp,
-                    lineHeight = 18.sp,
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Tag("EXTENSIONS HUB", color = OriginColors.Moss)
+                Spacer(Modifier.weight(1f))
+                PressableSurface(
+                    onClick = onClose,
+                    shape = CircleShape,
+                    color = OriginColors.Surface,
+                    border = BorderStroke(1.dp, OriginColors.Line),
+                ) {
+                    Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Close, "Close", tint = OriginColors.Ivory, modifier = Modifier.size(20.dp))
+                    }
+                }
             }
-        }
 
-        Spacer(Modifier.height(20.dp))
-        Text(
-            text = "Nothing installed here can read another extension's data, and no " +
-                "extension can phone home outside its granted hosts.",
-            color = OriginColors.Moss,
-            fontSize = 10.sp,
-            lineHeight = 16.sp,
-        )
-        Spacer(Modifier.height(26.dp))
+            Spacer(Modifier.height(24.dp))
+
+            Text(
+                text = "Open extensions.\nStrict control.",
+                style = MaterialTheme.typography.displayMedium,
+                color = OriginColors.Ivory,
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = "Origin is built to run real WebExtensions without a walled garden. Every extension request passes one local policy chokepoint before it leaves the browser.",
+                color = OriginColors.Muted,
+                fontSize = 13.sp,
+                lineHeight = 20.sp,
+            )
+
+            Spacer(Modifier.height(24.dp))
+            SectionHeader("INSTALL SOURCES")
+            Spacer(Modifier.height(12.dp))
+
+            SourceCard(
+                kicker = "01",
+                title = "Mozilla Add-ons",
+                body = "Install from AMO with transparent permissions and origin grants.",
+                status = "v0.1",
+                accent = OriginColors.Lime,
+            )
+            Spacer(Modifier.height(10.dp))
+            SourceCard(
+                kicker = "02",
+                title = "Origin Collection",
+                body = "A curated set reviewed for permission honesty, upkeep, and trust.",
+                status = "v0.1",
+                accent = OriginColors.Copper,
+            )
+            Spacer(Modifier.height(10.dp))
+            SourceCard(
+                kicker = "03",
+                title = "Sideload signed .xpi",
+                body = "Power users and developers can install builds they explicitly trust.",
+                status = "v0.2",
+                accent = OriginColors.Moss,
+            )
+
+            Spacer(Modifier.height(24.dp))
+            SectionHeader("TRUST PIPELINE")
+            Spacer(Modifier.height(12.dp))
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = OriginColors.Surface.copy(alpha = 0.85f),
+                border = BorderStroke(1.dp, OriginColors.Line),
+            ) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    StepRow("1", "Signature verified", "The add-on package is checked before it is parsed.")
+                    StepRow("2", "Permissions explained", "Capabilities are shown in plain language.")
+                    StepRow("3", "Explicit host grants", "Wildcards are never a silent default.")
+                    StepRow("4", "Runtime chokepoint", "Every request is evaluated and logged locally.")
+                }
+            }
+
+            Spacer(Modifier.height(18.dp))
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = OriginColors.Lime.copy(alpha = 0.08f),
+                border = BorderStroke(1.dp, OriginColors.Lime.copy(alpha = 0.18f)),
+            ) {
+                Column(Modifier.padding(18.dp)) {
+                    Text("Current status", color = OriginColors.Lime, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "v0.0.1 ships the policy engine, tests, and this hub. The GeckoView WebExtension bridge lands in v0.1 — the contract is fixed before plumbing is connected.",
+                        color = OriginColors.Ivory,
+                        fontSize = 12.sp,
+                        lineHeight = 19.sp,
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(18.dp))
+            Text(
+                "No extension can phone home outside its granted hosts. No telemetry leaves this device.",
+                color = OriginColors.Moss,
+                fontSize = 11.sp,
+                lineHeight = 17.sp,
+            )
+        }
     }
 }
 
@@ -167,58 +176,52 @@ private fun SourceCard(
     title: String,
     body: String,
     status: String,
-    accent: androidx.compose.ui.graphics.Color,
+    accent: Color,
 ) {
     Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = OriginColors.Surface,
+        shape = RoundedCornerShape(22.dp),
+        color = OriginColors.Surface.copy(alpha = 0.88f),
         border = BorderStroke(1.dp, OriginColors.Line),
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionLabel(kicker)
-                Spacer(Modifier.weight(1f))
-                Tag(status, accent)
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
+            Box(
+                Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(accent.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(kicker, color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
-            Spacer(Modifier.height(8.dp))
-            Text(title, color = OriginColors.Ivory, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(3.dp))
-            Text(body, color = OriginColors.Muted, fontSize = 11.sp, lineHeight = 17.sp)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, color = OriginColors.Ivory, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Tag(status, color = accent)
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(body, color = OriginColors.Muted, fontSize = 11.sp, lineHeight = 17.sp)
+            }
         }
     }
 }
 
 @Composable
 private fun StepRow(number: String, title: String, body: String) {
-    Row(Modifier.padding(vertical = 6.dp)) {
-        Text(
-            text = number,
-            color = OriginColors.Lime,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.width(26.dp).padding(top = 2.dp),
-        )
-        Column(Modifier.weight(1f)) {
-            Text(title, color = OriginColors.Ivory, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
-            Text(body, color = OriginColors.Muted, fontSize = 10.5.sp, lineHeight = 16.sp)
+    Row(verticalAlignment = Alignment.Top) {
+        Box(
+            Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(OriginColors.SurfaceHigh),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(number, color = OriginColors.Lime, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
-    }
-}
-
-@Composable
-private fun Tag(text: String, accent: androidx.compose.ui.graphics.Color) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(accent.copy(alpha = 0.1f))
-            .padding(horizontal = 9.dp, vertical = 4.dp),
-    ) {
-        Text(
-            text = text,
-            color = accent,
-            fontSize = 8.5.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.1.sp,
-        )
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = OriginColors.Ivory, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(body, color = OriginColors.Muted, fontSize = 11.sp, lineHeight = 16.sp)
+        }
     }
 }

@@ -26,7 +26,7 @@ This is a **preview**, not a daily driver. It is honest about that everywhere.
 | Strict ETP · HTTPS-only · cookie isolation · query stripping | ✅ |
 | Encrypted DNS (DoH first) · Global Privacy Control | ✅ |
 | Privacy Ledger (weekly, local, batched writes) | ✅ |
-| Ledger Home · browser chrome · sheets · Extensions Hub | ✅ |
+| Ledger Home · browser chrome · sheets · Extensions | ✅ |
 | Extension policy engine + unit tests | ✅ |
 | Signed release · SHA-256 · build attestation | ✅ |
 | WebExtension install / AMO bridge | ⏳ v0.1 |
@@ -35,13 +35,17 @@ This is a **preview**, not a daily driver. It is honest about that everywhere.
 
 Full, current list: [docs/ROADMAP.md](docs/ROADMAP.md).
 
-## Why it is small
+## Why it aims to be small
 
-The APK is dominated by Gecko's native libraries — the price of a real engine.
-Origin's own code is a thin Kotlin/Compose shell (roughly 2,000 lines) with **no**
-navigation, DI, image-loading, analytics, attribution or Play Services dependencies.
-The engine starts lazily, so the Ledger Home appears without paying Gecko's startup
-cost. Fonts are static TTFs bundled in the APK, not fetched at runtime.
+Gecko's native libraries dominate install size — the price of a real engine. Origin
+keeps its own footprint small: a thin Kotlin/Compose shell with **no** navigation, DI,
+image-loading, analytics, attribution or Play Services dependencies. The engine starts
+lazily, so the Ledger Home appears without paying Gecko's startup cost. Fonts are static
+TTFs bundled in the APK, not fetched at runtime.
+
+Release packaging uses compressed native libraries (`useLegacyPackaging = true`) to
+reduce APK download size; Android extracts them on install. For the smallest delivery,
+AAB/split APKs by ABI should be used when publishing infrastructure supports it.
 
 ## Hard defaults
 
@@ -134,6 +138,6 @@ private vulnerability reporting. Do not open a public issue. See [SECURITY.md](S
 
 - Origin Browser: **MPL-2.0** — see [LICENSE](LICENSE).
 - GeckoView and Gecko: © Mozilla, MPL-2.0.
-- Sora and Instrument Serif: SIL Open Font License 1.1 — see [NOTICE](NOTICE).
+- Google Sans: used under Google Fonts license terms — see [NOTICE](NOTICE).
 
 Origin is an independent project. It is not affiliated with or endorsed by Mozilla.
